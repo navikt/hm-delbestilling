@@ -2,6 +2,8 @@ import axe from 'axe-core'
 
 import test, { expect, type Page } from '@playwright/test'
 
+import { mockHjelpemiddel } from './mockHjelpemiddel'
+
 declare global {
   interface Window {
     axe: typeof axe
@@ -26,6 +28,7 @@ async function expectNoA11yViolations(page: Page) {
 test('happy path', async ({ page }) => {
   await test.step('Naviger til delbestilling', async () => {
     await page.goto('/')
+    await mockHjelpemiddel(page)
     await expect(page).toHaveTitle(/Delbestilling/)
     await expectNoA11yViolations(page)
   })

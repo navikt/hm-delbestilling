@@ -1,8 +1,11 @@
 import test, { expect } from '@playwright/test'
 
+import { mockHjelpemiddel } from './mockHjelpemiddel'
+
 test('bestillerepost prefylles fra tidligere manuell delbestilling', async ({ page }) => {
   await test.step('Slå opp hjelpemiddel og bestill en ukjent del med epost', async () => {
     await page.goto('/')
+    await mockHjelpemiddel(page)
     await page.getByTestId('input-artnr').fill('301996')
     await page.getByTestId('button-oppslag-submit').click()
     await page.getByTestId('input-serienr').fill('700001')
