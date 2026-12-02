@@ -81,10 +81,16 @@ const BestillingsKort = ({ sak }: Props) => {
           <div key={index} className={styles.dellinje}>
             <VStack gap="space-4">
               <HStack justify="space-between">
-                {dellinjeUkjentDel.delUkjent.hmsnr && <BodyShort size="medium" style={{ marginBottom: '0' }}>
-                  HMS-nr. {dellinjeUkjentDel.delUkjent.hmsnr} </BodyShort>}
-                {dellinjeUkjentDel.delUkjent.levArtNr && <BodyShort size="medium" style={{ marginBottom: '0' }}>
-                  Lev.art.nr. {dellinjeUkjentDel.delUkjent.levArtNr} </BodyShort>}
+                {dellinjeUkjentDel.delUkjent.hmsnr && (
+                  <BodyShort size="medium" style={{ marginBottom: '0' }}>
+                    HMS-nr. {dellinjeUkjentDel.delUkjent.hmsnr}{' '}
+                  </BodyShort>
+                )}
+                {dellinjeUkjentDel.delUkjent.levArtNr && (
+                  <BodyShort size="medium" style={{ marginBottom: '0' }}>
+                    Lev.art.nr. {dellinjeUkjentDel.delUkjent.levArtNr}{' '}
+                  </BodyShort>
+                )}
                 <BodyShort size="medium">{dellinjeUkjentDel.antall} stk</BodyShort>
               </HStack>
               {dellinjeUkjentDel.delUkjent.beskrivelse && (
@@ -122,7 +128,7 @@ const BestillingsKort = ({ sak }: Props) => {
         <div className={styles.skjulForPrint}>
           {visOrdrestatusTag && <OrdrestatusTag sak={sak} />}
           <div style={{ position: 'absolute', right: 10, bottom: 10 }}>
-            <Button variant="tertiary" onClick={handlePrint} icon={<PrinterSmallIcon />}>
+            <Button variant="tertiary" onClick={handlePrint} icon={<PrinterSmallIcon aria-hidden="true" />}>
               {t('felles.skrivUt')}
             </Button>
           </div>

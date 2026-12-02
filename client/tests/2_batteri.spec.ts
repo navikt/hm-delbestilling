@@ -1,8 +1,11 @@
 import test, { expect } from '@playwright/test'
 
+import { mockHjelpemiddel } from './mockHjelpemiddel'
+
 test('batteri', async ({ page }) => {
   await test.step('Naviger til delbestilling', async () => {
     await page.goto('/')
+    await mockHjelpemiddel(page)
     await expect(page).toHaveTitle(/Delbestilling/)
   })
 
