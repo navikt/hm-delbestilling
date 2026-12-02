@@ -9,7 +9,7 @@ on:
       - 'CODEOWNERS'
     branches:
       - main
-      - responsivitet
+      - uu-tester
 
 env:
   IMAGE: ghcr.io/${{ github.repository }}:${{ github.sha }}
