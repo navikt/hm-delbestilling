@@ -1,9 +1,33 @@
-import test, { expect } from '@playwright/test'
+import axe from 'axe-core'
+
+import test, { expect, type Page } from '@playwright/test'
+
+declare global {
+  interface Window {
+    axe: typeof axe
+  }
+}
+
+async function expectNoA11yViolations(page: Page) {
+  await page.addScriptTag({ content: axe.source })
+  const violations = await page.evaluate(async () => {
+    const { violations } = await window.axe.run('main')
+    return violations.map(({ id, impact, help, nodes }) => ({
+      id,
+      impact,
+      help,
+      nodes: nodes.map(({ target, failureSummary }) => ({ target, failureSummary })),
+    }))
+  })
+
+  expect(violations).toEqual([])
+}
 
 test('happy path', async ({ page }) => {
   await test.step('Naviger til delbestilling', async () => {
     await page.goto('/')
     await expect(page).toHaveTitle(/Delbestilling/)
+    await expectNoA11yViolations(page)
   })
 
   await test.step('Slå opp hjelpemiddel', async () => {
@@ -15,22 +39,26 @@ test('happy path', async ({ page }) => {
 
   await test.step('Forvent at hjelpemiddel er funnet og velg del', async () => {
     await expect(page.getByTestId('hjelpemiddel-navn')).toHaveText('Bestilling til Minicrosser X2 4W 15 km/t')
+    await expectNoA11yViolations(page)
     await page.locator('button', { hasText: 'Bestill' }).first().click()
   })
 
   await test.step('Forvent at delkategorier vises og velg å legge til flere deler', async () => {
     await expect(page.locator('#deler')).toHaveText('Deler lagt til i bestillingen')
     await page.locator('button', { hasText: 'Legg til flere deler' }).click()
+    await expectNoA11yViolations(page)
   })
 
   await test.step("Sorter på 'Batterilader' kategorien og klikk 'Bestill'", async () => {
     await page.getByRole('button', { name: 'Batterilader', exact: true }).click()
     await page.locator('button', { hasText: 'Bestill' }).first().click()
+    await expectNoA11yViolations(page)
   })
 
   await test.step('Velg levering og send inn', async () => {
     await page.getByTestId('levering-xk-lager').check()
     await page.locator('button', { hasText: 'Send inn bestilling' }).click()
     await expect(page.getByText('Bestillingen ble sendt inn.')).toBeVisible()
+    await expectNoA11yViolations(page)
   })
 })

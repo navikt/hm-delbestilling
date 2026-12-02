@@ -19,7 +19,6 @@ import { FeilmeldingInterface } from '../components/Feilmelding'
 import { logOppslagFeil, logOppslagGjort } from '../utils/analytics/analytics'
 import { OppslagFeil } from '../types/HttpTypes'
 
-
 const Delvelger = () => {
   const [searchParams] = useSearchParams()
   const hmsnr = searchParams.get('hmsnr') ?? ''
@@ -171,12 +170,12 @@ const Delvelger = () => {
                   </Heading>
                   <HStack gap="space-24">
                     <BodyShort>Art.nr. {hmsnr}</BodyShort>
-                    {serienr && (<BodyShort>Serienr. {serienr}</BodyShort>)}
-                    {brukernr && (<BodyShort>Brukernr. {brukernr}</BodyShort>)}
+                    {serienr && <BodyShort>Serienr. {serienr}</BodyShort>}
+                    {brukernr && <BodyShort>Brukernr. {brukernr}</BodyShort>}
                   </HStack>
                 </div>
                 <Button
-                  icon={<PencilIcon />}
+                  icon={<PencilIcon aria-hidden="true" />}
                   variant="tertiary"
                   onClick={() => {
                     navigate('/')
@@ -190,9 +189,9 @@ const Delvelger = () => {
             <LeggTilDel
               hjelpemiddel={hjelpemiddel}
               onLeggTil={(del) => handleBestill(hjelpemiddel, del)}
-              onLeggTilUkjent={(del) => handleBestillUkjent(hjelpemiddel, del)} 
+              onLeggTilUkjent={(del) => handleBestillUkjent(hjelpemiddel, del)}
               handlekurv={undefined}
-              />
+            />
           </>
         )}
       </Content>

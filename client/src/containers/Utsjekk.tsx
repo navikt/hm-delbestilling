@@ -326,7 +326,11 @@ const Utsjekk = () => {
         <>
           {visFlereDeler && (
             <Avstand marginBottom={24}>
-              <Button icon={<ArrowLeftIcon />} variant="tertiary" onClick={() => setVisFlereDeler(false)}>
+              <Button
+                icon={<ArrowLeftIcon aria-hidden="true" />}
+                variant="tertiary"
+                onClick={() => setVisFlereDeler(false)}
+              >
                 {t('bestillinger.tilbakeTilBestillingen')}
               </Button>
             </Avstand>
@@ -375,7 +379,11 @@ const Utsjekk = () => {
                       </FlexedStack>
                       <Box paddingBlock="space-4">
                         <HStack gap="space-4" align="end" justify="space-between">
-                          <Button icon={<TrashIcon />} variant="tertiary" onClick={() => handleSlettDel(delLinje.del)}>
+                          <Button
+                            icon={<TrashIcon aria-hidden="true" />}
+                            variant="tertiary"
+                            onClick={() => handleSlettDel(delLinje.del)}
+                          >
                             {t('bestillinger.slettDel')}
                           </Button>
                           <Select
@@ -422,7 +430,7 @@ const Utsjekk = () => {
                       <Box paddingBlock="space-4">
                         <HStack gap="space-4" align="end" justify="space-between">
                           <Button
-                            icon={<TrashIcon />}
+                            icon={<TrashIcon aria-hidden="true" />}
                             variant="tertiary"
                             onClick={() => handleSlettUkjentDel(delLinje.delUkjent)}
                           >
@@ -554,7 +562,7 @@ const Utsjekk = () => {
                 <Button loading={senderInnBestilling} onClick={() => sendInnBestilling(handlekurv)}>
                   {t('bestillinger.sendInn')}
                 </Button>
-                <Button icon={<TrashIcon />} variant="tertiary" onClick={slettBestilling}>
+                <Button icon={<TrashIcon aria-hidden="true" />} variant="tertiary" onClick={slettBestilling}>
                   {t('bestillinger.slett')}
                 </Button>
               </VStack>

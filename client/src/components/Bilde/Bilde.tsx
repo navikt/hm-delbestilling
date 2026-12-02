@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { useTranslation } from 'react-i18next'
 
 import { ChevronLeftIcon, ChevronRightIcon, ImageIcon, MagnifyingGlassFillIcon } from '@navikt/aksel-icons'
 import { Box, Button, HGrid, HStack, Modal } from '@navikt/ds-react'
@@ -11,7 +12,7 @@ export const Bilde = ({ imgs, navn }: { imgs: string[]; navn: string }) => {
   if (imgs.length === 0) {
     return (
       <div className={styles.imgWrap}>
-        <ImageIcon className={styles.placeholderIcon} />
+        <ImageIcon aria-hidden="true" className={styles.placeholderIcon} />
       </div>
     )
   }
@@ -21,10 +22,12 @@ export const Bilde = ({ imgs, navn }: { imgs: string[]; navn: string }) => {
 
 const Karusell = ({ imgs, navn }: { imgs: string[]; navn: string }) => {
   const [valgtIndex, setValgtIndex] = useState<number>(-1)
+  const { t } = useTranslation()
 
   return (
     <>
       <button
+        aria-label={t('bilde.visGalleri', { navn })}
         className={styles.thumbnailButton}
         onClick={() => {
           setValgtIndex(0)
@@ -53,13 +56,19 @@ const Karusell = ({ imgs, navn }: { imgs: string[]; navn: string }) => {
               <Button
                 disabled={valgtIndex === 0}
                 onClick={() => setValgtIndex((prev) => prev - 1)}
-                icon={<ChevronLeftIcon />}
+                icon={<ChevronLeftIcon aria-hidden="true" />}
                 variant="tertiary"
+                aria-label={t('bilde.forrigeBilde')}
               />
               <div style={{ width: '70%' }}>
                 <HGrid columns={{ xs: 4, sm: 4, md: 4 }} gap="space-4" align="center">
                   {imgs.map((url, i) => (
-                    <button key={i} className={styles.thumbnailButton} onClick={() => setValgtIndex(i)}>
+                    <button
+                      key={i}
+                      aria-label={t('bilde.visBilde', { nummer: i + 1, antall: imgs.length, navn })}
+                      className={styles.thumbnailButton}
+                      onClick={() => setValgtIndex(i)}
+                    >
                       <Box
                         borderWidth="2"
                         style={{
@@ -77,8 +86,9 @@ const Karusell = ({ imgs, navn }: { imgs: string[]; navn: string }) => {
               <Button
                 disabled={valgtIndex + 1 === imgs.length}
                 onClick={() => setValgtIndex((prev) => prev + 1)}
-                icon={<ChevronRightIcon />}
+                icon={<ChevronRightIcon aria-hidden="true" />}
                 variant="tertiary"
+                aria-label={t('bilde.nesteBilde')}
               />
             </HStack>
           </Box>
