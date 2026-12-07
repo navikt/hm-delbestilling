@@ -1,9 +1,9 @@
 import { useTranslation } from 'react-i18next'
 import { Outlet } from 'react-router-dom'
 
-import { Box, GlobalAlert, Heading, InfoCard } from '@navikt/ds-react'
+import { Box, GlobalAlert, Heading } from '@navikt/ds-react'
 
-import { Avstand } from '../components/Avstand'
+import BatterikursInfo from '../components/BatterikursInfo'
 import Content from '../components/Layout/Content'
 import Header from '../components/Layout/Header'
 import Toolbar from '../components/Toolbar/Toolbar'
@@ -28,6 +28,7 @@ const Layout = () => {
           <Heading level="1" size="xlarge">
             {t('felles.overskrift')}
           </Heading>
+          <BatterikursInfo />
         </Content>
       </Header>
       <Box background="default" paddingBlock="space-0 space-20">
