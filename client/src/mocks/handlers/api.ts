@@ -53,13 +53,6 @@ const apiHandlers = [
         )
       }
 
-      if (hmsnr === '666666') {
-        return HttpResponse.json(
-          { hjelpemiddel: undefined, feil: OppslagFeil.PERSON_IKKE_FUNNET, piloter: [] },
-          { status: StatusCodes.NOT_FOUND }
-        )
-      }
-
       if (hmsnr === '444444') {
         throw new HttpResponse('Too many requests', { status: StatusCodes.TOO_MANY_REQUESTS })
       }
@@ -149,13 +142,6 @@ const apiHandlers = [
       if (hmsnr === '000000') {
         return HttpResponse.json(
           { hjelpemiddel: undefined, feil: OppslagFeil.TILBYR_IKKE_HJELPEMIDDEL },
-          { status: StatusCodes.NOT_FOUND }
-        )
-      }
-
-      if (hmsnr === '666666') {
-        return HttpResponse.json(
-          { hjelpemiddel: undefined, feil: OppslagFeil.PERSON_IKKE_FUNNET },
           { status: StatusCodes.NOT_FOUND }
         )
       }
