@@ -58,3 +58,41 @@ test('batteri', async ({ page }) => {
     await expect(page.getByText('Bestillingen ble sendt inn.')).toBeVisible()
   })
 })
+
+test('batteri etter at batterikurset sjekkes automatisk', async ({ page }) => {
+  await page.clock.setFixedTime(new Date('2027-01-01T08:00:00+01:00'))
+
+  await test.step('Naviger til delbestilling og la API-et svare at batterikurs mangler', async () => {
+    await page.goto('/')
+    await mockHjelpemiddel(page)
+    await page.evaluate(() => {
+      const { worker, http, HttpResponse } = window.msw
+      worker.use(
+        http.post('/hjelpemidler/delbestilling/api/delbestilling', () =>
+          HttpResponse.json(
+            { id: null, feil: 'MANGLER_BATTERIKURS', saksnummer: null, delbestillingSak: null },
+            { status: 403 }
+          )
+        )
+      )
+    })
+  })
+
+  await test.step('Slå opp hjelpemiddel og legg til batteri', async () => {
+    await page.getByTestId('input-artnr').fill('301996')
+    await page.getByTestId('button-oppslag-submit').click()
+    await page.getByTestId('input-serienr').fill('500500')
+    await page.getByRole('button', { name: 'Vis deler' }).click()
+    await page.getByRole('button', { name: 'Batteri', exact: true }).click()
+    await page.getByRole('button', { name: 'Bestill' }).first().click()
+  })
+
+  await test.step('Send inn uten manuell bekreftelse og forvent feil om manglende batterikurs', async () => {
+    await page.getByTestId('levering-serviceOppdrag').check()
+    await expect(page.locator('#opplæring-batteri')).toHaveCount(0)
+    await page.locator('button', { hasText: 'Send inn bestilling' }).click()
+    await expect(
+      page.getByText('Du må gjennomføre og registrere batterikurset før du kan bestille batterier.')
+    ).toBeVisible()
+  })
+})
