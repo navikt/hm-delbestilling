@@ -1,6 +1,12 @@
-import test, { expect } from '@playwright/test'
+import test, { expect, type Page } from '@playwright/test'
 
 import { mockHjelpemiddel } from './mockHjelpemiddel'
+
+// Utsjekk leser Date.now() for datogrensen. Settes etter oppslagene, fordi de ikke fullføres med fast klokke.
+const settDatoForBatterikurs = (page: Page, dato: string) =>
+  page.evaluate((tidspunkt) => {
+    Date.now = () => tidspunkt
+  }, Date.parse(dato))
 
 test('batteri', async ({ page }) => {
   await test.step('Naviger til delbestilling', async () => {
@@ -40,6 +46,8 @@ test('batteri', async ({ page }) => {
   await test.step("Sorter på 'Batteri' kategorien og legg til batteri", async () => {
     await page.getByRole('button', { name: 'Batteri', exact: true }).click()
     await expect(page.getByRole('button', { name: 'Bestill' })).toHaveCount(2)
+    // Manuell bekreftelse av opplæring vises bare før batterikurset sjekkes automatisk fra 1. januar 2027.
+    await settDatoForBatterikurs(page, '2026-12-31T12:00:00+01:00')
     await page.getByRole('button', { name: 'Bestill' }).first().click()
   })
 
@@ -53,5 +61,53 @@ test('batteri', async ({ page }) => {
     await page.locator('#opplæring-batteri').check()
     await page.locator('button', { hasText: 'Send inn bestilling' }).click()
     await expect(page.getByText('Bestillingen ble sendt inn.')).toBeVisible()
+  })
+})
+
+test('batteri etter at batterikurset sjekkes automatisk', async ({ page, context }) => {
+  await test.step('Naviger til delbestilling og la API-et svare at batterikurs mangler', async () => {
+    await page.goto('/')
+    await mockHjelpemiddel(page)
+    await page.evaluate(() => {
+      const { worker, http, HttpResponse } = window.msw
+      worker.use(
+        http.post('/hjelpemidler/delbestilling/api/delbestilling', () =>
+          HttpResponse.json(
+            { id: null, feil: 'MANGLER_BATTERIKURS', saksnummer: null, delbestillingSak: null },
+            { status: 403 }
+          )
+        )
+      )
+    })
+  })
+
+  await test.step('Slå opp hjelpemiddel og legg til batteri', async () => {
+    await page.getByTestId('input-artnr').fill('301996')
+    await page.getByTestId('button-oppslag-submit').click()
+    await page.getByTestId('input-serienr').fill('500500')
+    await page.getByRole('button', { name: 'Vis deler' }).click()
+    await page.getByRole('button', { name: 'Batteri', exact: true }).click()
+    await expect(page.getByRole('button', { name: 'Bestill' })).toHaveCount(2)
+    await settDatoForBatterikurs(page, '2027-01-01T08:00:00+01:00')
+    await page.getByRole('button', { name: 'Bestill' }).first().click()
+  })
+
+  await test.step('Send inn med tom samtykkeinformasjonskapsel og forvent feil om manglende batterikurs', async () => {
+    await page.getByTestId('levering-serviceOppdrag').check()
+    await expect(page.locator('#opplæring-batteri')).toHaveCount(0)
+    await context.addCookies([{ name: 'navno-consent', value: '', url: new URL('/', page.url()).href }])
+
+    const [response] = await Promise.all([
+      page.waitForResponse(
+        (response) =>
+          new URL(response.url()).pathname === '/hjelpemidler/delbestilling/api/delbestilling' &&
+          response.request().method() === 'POST'
+      ),
+      page.getByRole('button', { name: 'Send inn bestillingen' }).click(),
+    ])
+    expect(response.status()).toBe(403)
+    await expect(
+      page.getByText('Du må gjennomføre og registrere batterikurset før du kan bestille batterier.')
+    ).toBeVisible()
   })
 })

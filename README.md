@@ -62,6 +62,10 @@ pnpm run build:server  # Go build
 | 222222 | 444444  | Returnerer hjelpemiddel                       | Ulik geografisk tilknytning                            |
 | 222222 | 555555  | Returnerer hjelpemiddel                       | Kan ikke bestille                                      |
 | 222222 | 666666  | Returnerer hjelpemiddel                       | Kan ikke bestille pga for mange bestillinger siste 24t |
+| 132942 | 777777  | Returnerer hjelpemiddel (C500)                | Mangler batterikurs, hvis bestillingen inneholder batteri |
+
+Mocken for snr 777777 svarer «Mangler batterikurs» uavhengig av dato. Før 1. januar 2027 må du krysse av for opplæring før du sender inn. Fra 1. januar 2027 vises ikke avkrysningen.
+(I prod sjekker API-et batterikurset først fra 1. januar 2027.)
 
 ## Arkitektur og dataflyt
 

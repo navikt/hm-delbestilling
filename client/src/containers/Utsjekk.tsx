@@ -57,6 +57,8 @@ export interface Valideringsfeil {
 
 const MAKS_ANTALL_UKJENT_DEL = 4
 const epostRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
+// Fra 1. januar 2027 sjekker API-et registrert batterikurs i stedet for denne bekreftelsen.
+const BATTERIKURS_SJEKKES_FRA = Date.parse('2027-01-01T00:00:00+01:00')
 
 const Utsjekk = () => {
   const location = useLocation()
@@ -73,6 +75,7 @@ const Utsjekk = () => {
   const navigate = useNavigate()
 
   const handlekurvInneholderBatteri = !!handlekurv?.deler.some((delLinje) => delLinje.del.kategori === 'Batteri')
+  const kreverOpplæringsbekreftelse = handlekurvInneholderBatteri && Date.now() < BATTERIKURS_SJEKKES_FRA
 
   const inneholderUkjentDel = (handlekurv?.ukjenteDeler.length ?? 0) > 0
 
@@ -207,7 +210,7 @@ const Utsjekk = () => {
       feil.push({ id: 'levering', type: 'mangler levering', melding: 'Du må velge levering.' })
     }
 
-    if (handlekurvInneholderBatteri && !handlekurv.harOpplæringPåBatteri) {
+    if (kreverOpplæringsbekreftelse && !handlekurv.harOpplæringPåBatteri) {
       feil.push({
         id: 'opplæring-batteri',
         type: 'mangler opplæring',
@@ -463,7 +466,7 @@ const Utsjekk = () => {
                 </Button>
               </Avstand>
 
-              {handlekurvInneholderBatteri && (
+              {kreverOpplæringsbekreftelse && (
                 <Avstand marginBottom={32}>
                   <CheckboxGroup
                     legend={t('bestillinger.harFåttOpplæringBatteri')}
