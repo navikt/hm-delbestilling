@@ -119,7 +119,7 @@
   "levering.title": "Hvor skal delene plasseres når de har blitt levert til kommunen?",
   "levering.xkLager": "Delene skal legges på XK-lager",
   "nyhet.frist": "Fra 1. januar 2027 sjekker vi automatisk om du har gjennomført batterikurset i Kunnskapsbanken og registrert det hos Nav når du bestiller batterier.",
-  "nyhet.kurs": "Teknisk personell i kommunen og andre som har tilgang til å bestille deler på nav.no må ta <kursLenke>det nye obligatoriske kurset i håndtering av batterier</kursLenke>, og registrere at kurset er gjennomført via ID-porten.",
+  "nyhet.kurs": "Teknisk personell i kommunen og andre som har tilgang til å bestille deler på nav.no må ta <kursLenke>det nye obligatoriske kurset i håndtering av batterier (åpner i ny fane)</kursLenke>, og registrere at kurset er gjennomført via ID-porten.",
   "nyhet.lukk": "Lukk informasjon om batterikurset",
   "nyhet.tittel": "Nytt kurs om håndtering av batterier",
   "oppslag.artnr": "HMS-nr på delen (6 siffer)",

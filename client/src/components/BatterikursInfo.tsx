@@ -54,7 +54,12 @@ const BatterikursInfo = () => {
               i18nKey="nyhet.kurs"
               components={{
                 kursLenke: (
-                  <Link href="https://www.kunnskapsbanken.net/nytt-kurs-om-handtering-av-batterier/" inlineText>
+                  <Link
+                    href="https://www.kunnskapsbanken.net/nytt-kurs-om-handtering-av-batterier/"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    inlineText
+                  >
                     {null}
                   </Link>
                 ),
