@@ -4,27 +4,49 @@ interface CookieConsent {
     analytics: boolean
     surveys: boolean
   }
-  meta?: {
-    createdAt: string
-    updatedAt: string
-    version: number
-  }
+}
+
+const noConsent: CookieConsent = {
+  userActionTaken: false,
+  consent: {
+    analytics: false,
+    surveys: false,
+  },
+}
+
+const isCookieConsent = (value: unknown): value is CookieConsent => {
+  if (typeof value !== 'object' || value === null || !('consent' in value)) return false
+  const { consent } = value
+  return (
+    'userActionTaken' in value &&
+    typeof value.userActionTaken === 'boolean' &&
+    typeof consent === 'object' &&
+    consent !== null &&
+    'analytics' in consent &&
+    typeof consent.analytics === 'boolean' &&
+    'surveys' in consent &&
+    typeof consent.surveys === 'boolean'
+  )
 }
 
 const parseConsentCookie = (cookie: string): CookieConsent => {
-  const consentCookie = cookie.split(';').filter((c) => /navno-consent=/.test(c))[0]
-  const consentMatch = consentCookie?.match(/navno-consent=(.*)($)/)
-  if (consentMatch) {
-    return JSON.parse(decodeURIComponent(consentMatch[1]))
-  } else {
-    return {
-      userActionTaken: false,
-      consent: {
-        analytics: false,
-        surveys: false,
-      },
-    }
+  const prefix = 'navno-consent='
+  const consentCookie = cookie
+    .split(';')
+    .map((entry) => entry.trim())
+    .find((entry) => entry.startsWith(prefix))
+  const encodedConsent = consentCookie?.slice(prefix.length)
+  if (encodedConsent === undefined) return noConsent
+
+  try {
+    const value: unknown = JSON.parse(decodeURIComponent(encodedConsent))
+    if (isCookieConsent(value)) return value
+  } catch (error) {
+    if (!(error instanceof SyntaxError || error instanceof URIError)) throw error
   }
+
+  console.warn('Kunne ikke lese samtykke fra navno-consent.')
+  return noConsent
 }
 
 export const getCurrentConsent = () => {

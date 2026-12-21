@@ -32,13 +32,15 @@ export enum DIGIHOT_TAXONOMY {
 
 const APP_NAVN = 'hm-delbestilling'
 
-function logEvent(eventName: NAV_TAXONOMY | DIGIHOT_TAXONOMY, data?: Record<string, unknown>) {
-  if (!isConsentingToAnalytics()) {
-    return
-  }
+async function logEvent(eventName: NAV_TAXONOMY | DIGIHOT_TAXONOMY, data?: Record<string, unknown>) {
+  try {
+    if (!isConsentingToAnalytics()) return
 
-  const logger = getAnalyticsInstance(APP_NAVN)
-  logger.custom(eventName, data)
+    const logger = getAnalyticsInstance(APP_NAVN)
+    await logger.custom(eventName, data)
+  } catch {
+    console.warn('Kunne ikke logge analysehendelse.')
+  }
 }
 
 export const logAccordionÅpnet = (komponentId: string, tittel: string) => {

@@ -64,7 +64,7 @@ test('batteri', async ({ page }) => {
   })
 })
 
-test('batteri etter at batterikurset sjekkes automatisk', async ({ page }) => {
+test('batteri etter at batterikurset sjekkes automatisk', async ({ page, context }) => {
   await test.step('Naviger til delbestilling og la API-et svare at batterikurs mangler', async () => {
     await page.goto('/')
     await mockHjelpemiddel(page)
@@ -92,10 +92,20 @@ test('batteri etter at batterikurset sjekkes automatisk', async ({ page }) => {
     await page.getByRole('button', { name: 'Bestill' }).first().click()
   })
 
-  await test.step('Send inn uten manuell bekreftelse og forvent feil om manglende batterikurs', async () => {
+  await test.step('Send inn med tom samtykkeinformasjonskapsel og forvent feil om manglende batterikurs', async () => {
     await page.getByTestId('levering-serviceOppdrag').check()
     await expect(page.locator('#opplæring-batteri')).toHaveCount(0)
-    await page.locator('button', { hasText: 'Send inn bestilling' }).click()
+    await context.addCookies([{ name: 'navno-consent', value: '', url: new URL('/', page.url()).href }])
+
+    const [response] = await Promise.all([
+      page.waitForResponse(
+        (response) =>
+          new URL(response.url()).pathname === '/hjelpemidler/delbestilling/api/delbestilling' &&
+          response.request().method() === 'POST'
+      ),
+      page.getByRole('button', { name: 'Send inn bestillingen' }).click(),
+    ])
+    expect(response.status()).toBe(403)
     await expect(
       page.getByText('Du må gjennomføre og registrere batterikurset før du kan bestille batterier.')
     ).toBeVisible()
