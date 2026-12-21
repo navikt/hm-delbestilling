@@ -3,6 +3,9 @@ import test, { expect } from '@playwright/test'
 import { mockHjelpemiddel } from './mockHjelpemiddel'
 
 test('batteri', async ({ page }) => {
+  // Manuell bekreftelse av opplæring vises bare før batterikurset sjekkes automatisk fra 1. januar 2027.
+  await page.clock.setFixedTime(new Date('2026-12-31T12:00:00+01:00'))
+
   await test.step('Naviger til delbestilling', async () => {
     await page.goto('/')
     await mockHjelpemiddel(page)
