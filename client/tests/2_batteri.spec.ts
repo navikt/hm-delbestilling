@@ -1,11 +1,14 @@
-import test, { expect } from '@playwright/test'
+import test, { expect, type Page } from '@playwright/test'
 
 import { mockHjelpemiddel } from './mockHjelpemiddel'
 
-test('batteri', async ({ page }) => {
-  // Manuell bekreftelse av opplæring vises bare før batterikurset sjekkes automatisk fra 1. januar 2027.
-  await page.clock.setFixedTime(new Date('2026-12-31T12:00:00+01:00'))
+// Utsjekk leser Date.now() for datogrensen. Settes etter oppslagene, fordi de ikke fullføres med fast klokke.
+const settDatoForBatterikurs = (page: Page, dato: string) =>
+  page.evaluate((tidspunkt) => {
+    Date.now = () => tidspunkt
+  }, Date.parse(dato))
 
+test('batteri', async ({ page }) => {
   await test.step('Naviger til delbestilling', async () => {
     await page.goto('/')
     await mockHjelpemiddel(page)
@@ -43,6 +46,8 @@ test('batteri', async ({ page }) => {
   await test.step("Sorter på 'Batteri' kategorien og legg til batteri", async () => {
     await page.getByRole('button', { name: 'Batteri', exact: true }).click()
     await expect(page.getByRole('button', { name: 'Bestill' })).toHaveCount(2)
+    // Manuell bekreftelse av opplæring vises bare før batterikurset sjekkes automatisk fra 1. januar 2027.
+    await settDatoForBatterikurs(page, '2026-12-31T12:00:00+01:00')
     await page.getByRole('button', { name: 'Bestill' }).first().click()
   })
 
@@ -60,8 +65,6 @@ test('batteri', async ({ page }) => {
 })
 
 test('batteri etter at batterikurset sjekkes automatisk', async ({ page }) => {
-  await page.clock.setFixedTime(new Date('2027-01-01T08:00:00+01:00'))
-
   await test.step('Naviger til delbestilling og la API-et svare at batterikurs mangler', async () => {
     await page.goto('/')
     await mockHjelpemiddel(page)
@@ -84,6 +87,8 @@ test('batteri etter at batterikurset sjekkes automatisk', async ({ page }) => {
     await page.getByTestId('input-serienr').fill('500500')
     await page.getByRole('button', { name: 'Vis deler' }).click()
     await page.getByRole('button', { name: 'Batteri', exact: true }).click()
+    await expect(page.getByRole('button', { name: 'Bestill' })).toHaveCount(2)
+    await settDatoForBatterikurs(page, '2027-01-01T08:00:00+01:00')
     await page.getByRole('button', { name: 'Bestill' }).first().click()
   })
 
