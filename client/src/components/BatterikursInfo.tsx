@@ -6,7 +6,7 @@ import { BodyLong, Button, InfoCard, Link } from '@navikt/ds-react'
 
 import { Avstand } from './Avstand'
 
-const STORAGE_KEY = 'hm-delbestilling-batterikurs-2026-v1'
+const STORAGE_KEY = 'hm-delbestilling-batterikurs-2026-v2'
 
 const BatterikursInfo = () => {
   const { t } = useTranslation()
@@ -48,8 +48,8 @@ const BatterikursInfo = () => {
           />
         </InfoCard.Header>
         <InfoCard.Content>
-          <BodyLong spacing>{t('nyhet.innhold')}</BodyLong>
-          <BodyLong spacing>
+          <BodyLong spacing>{t('nyhet.frist')}</BodyLong>
+          <BodyLong>
             <Trans
               i18nKey="nyhet.kurs"
               components={{
@@ -61,7 +61,6 @@ const BatterikursInfo = () => {
               }}
             />
           </BodyLong>
-          <BodyLong>{t('nyhet.frist')}</BodyLong>
         </InfoCard.Content>
       </InfoCard>
     </Avstand>
