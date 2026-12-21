@@ -314,6 +314,21 @@ const apiHandlers = [
         )
       }
 
+      if (
+        delbestilling.serienr === '777777' &&
+        delbestilling.deler.some((delLinje) => delLinje.del.kategori === 'Batteri')
+      ) {
+        return HttpResponse.json(
+          {
+            id,
+            feil: DelbestillingFeil.MANGLER_BATTERIKURS,
+            saksnummer: null,
+            delbestillingSak: null,
+          },
+          { status: StatusCodes.FORBIDDEN }
+        )
+      }
+
       const nyDelbestilling = {
         saksnummer: tidligereBestillinger.length + 1,
         delbestilling,
