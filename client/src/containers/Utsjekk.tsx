@@ -309,24 +309,26 @@ const Utsjekk = () => {
 
   if (!handlekurv) {
     return (
-      <Content>
-        <Avstand paddingTop={32} paddingBottom={32}>
-          <GuidePanel>
-            <Trans
-              i18nKey={'error.fantIngenHandlekurv'}
-              components={{
-                link: <Lenke href="/hjelpemidler/delbestilling/" lenketekst={t('felles.forsiden')} />,
-              }}
-            />
-          </GuidePanel>
-        </Avstand>
-      </Content>
+      <main id="maincontent" tabIndex={-1}>
+        <Content>
+          <Avstand paddingTop={32} paddingBottom={32}>
+            <GuidePanel>
+              <Trans
+                i18nKey={'error.fantIngenHandlekurv'}
+                components={{
+                  link: <Lenke href="/hjelpemidler/delbestilling/" lenketekst={t('felles.forsiden')} />,
+                }}
+              />
+            </GuidePanel>
+          </Avstand>
+        </Content>
+      </main>
     )
   }
 
   console.log('handlekurv', handlekurv)
   return (
-    <main style={{ '--main-bg-color': 'white' } as React.CSSProperties}>
+    <main id="maincontent" tabIndex={-1} style={{ '--main-bg-color': 'white' } as React.CSSProperties}>
       <Content>
         <>
           {visFlereDeler && (

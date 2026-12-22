@@ -45,18 +45,24 @@ export const RolleProvider = ({ children }: { children: React.ReactNode }) => {
 
   if (henterRolle) {
     return (
-      <Avstand paddingTop={64} paddingBottom={64}>
-        <HStack justify="center">
-          <Loader size="large" />
-        </HStack>
-      </Avstand>
+      <main id="maincontent" tabIndex={-1}>
+        <Avstand paddingTop={64} paddingBottom={64}>
+          <HStack justify="center">
+            <Loader size="large" />
+          </HStack>
+        </Avstand>
+      </main>
     )
   }
 
   let feilmeldingsTekst = ''
 
   if (!delbestillerrolle) {
-    return <div>{t('error.ingenRolle')}</div>
+    return (
+      <main id="maincontent" tabIndex={-1}>
+        <div>{t('error.ingenRolle')}</div>
+      </main>
+    )
   } else if (delbestillerrolle.kanBestilleDeler === false) {
     feilmeldingsTekst =
       'Du kan ikke bestiller deler, da du ikke er kommunalt ansatt eller jobber i en godkjent organisasjon.'
@@ -64,11 +70,13 @@ export const RolleProvider = ({ children }: { children: React.ReactNode }) => {
 
   if (feilmeldingsTekst) {
     return (
-      <Content>
-        <Avstand marginTop={40} marginBottom={40}>
-          <GuidePanel>{feilmeldingsTekst}</GuidePanel>
-        </Avstand>
-      </Content>
+      <main id="maincontent" tabIndex={-1}>
+        <Content>
+          <Avstand marginTop={40} marginBottom={40}>
+            <GuidePanel>{feilmeldingsTekst}</GuidePanel>
+          </Avstand>
+        </Content>
+      </main>
     )
   }
 

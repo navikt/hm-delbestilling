@@ -120,7 +120,7 @@ const Delvelger = () => {
 
   if (slårOppDeler) {
     return (
-      <main>
+      <main id="maincontent" tabIndex={-1}>
         <Content>
           <HStack justify="center" style={{ height: '100%' }}>
             <Loader size="2xlarge" title={t('bestillinger.henterDeler')} />
@@ -132,7 +132,7 @@ const Delvelger = () => {
 
   if (feilmelding) {
     return (
-      <main>
+      <main id="maincontent" tabIndex={-1}>
         <Content>
           <Avstand marginTop={32} marginBottom={48}>
             <InfoCard data-color="warning">
@@ -158,7 +158,7 @@ const Delvelger = () => {
   }
 
   return (
-    <main>
+    <main id="maincontent" tabIndex={-1}>
       <Content>
         {hjelpemiddel && (
           <>

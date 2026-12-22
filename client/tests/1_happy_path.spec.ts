@@ -25,9 +25,18 @@ async function expectNoA11yViolations(page: Page) {
   expect(violations).toEqual([])
 }
 
+async function expectMainContentFocusTarget(page: Page) {
+  const mainContent = page.locator('#maincontent')
+  await expect(mainContent).toHaveCount(1)
+  await expect(mainContent).toHaveAttribute('tabindex', '-1')
+  await mainContent.focus()
+  await expect(mainContent).toBeFocused()
+}
+
 test('happy path', async ({ page }) => {
   await test.step('Naviger til delbestilling', async () => {
     await page.goto('/')
+    await expectMainContentFocusTarget(page)
     await mockHjelpemiddel(page)
     await expect(page).toHaveTitle(/Delbestilling/)
     await expectNoA11yViolations(page)
@@ -42,6 +51,7 @@ test('happy path', async ({ page }) => {
 
   await test.step('Forvent at hjelpemiddel er funnet og velg del', async () => {
     await expect(page.getByTestId('hjelpemiddel-navn')).toHaveText('Bestilling til Minicrosser X2 4W 15 km/t')
+    await expectMainContentFocusTarget(page)
     await expectNoA11yViolations(page)
 
     await page.getByRole('button', { name: 'Vis bildegalleri for Hjul' }).click()
@@ -61,6 +71,7 @@ test('happy path', async ({ page }) => {
 
   await test.step('Forvent at delkategorier vises og velg å legge til flere deler', async () => {
     await expect(page.locator('#deler')).toHaveText('Deler lagt til i bestillingen')
+    await expectMainContentFocusTarget(page)
     await page.locator('button', { hasText: 'Legg til flere deler' }).click()
     await expectNoA11yViolations(page)
   })
@@ -75,6 +86,7 @@ test('happy path', async ({ page }) => {
     await page.getByTestId('levering-xk-lager').check()
     await page.locator('button', { hasText: 'Send inn bestilling' }).click()
     await expect(page.getByText('Bestillingen ble sendt inn.')).toBeVisible()
+    await expectMainContentFocusTarget(page)
     await expectNoA11yViolations(page)
   })
 })

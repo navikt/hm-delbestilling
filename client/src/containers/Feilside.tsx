@@ -15,13 +15,15 @@ interface Props {
 const Feilside = ({ error, resetErrorBoundary }: Props) => {
   const { t } = useTranslation()
   return (
-    <Content>
-      <Avstand marginTop={16} marginBottom={16}>
-        <Feilmelding feilmelding={{ feilmelding: t('feilside.noeGikkGalt'), tekniskFeilmelding: error }} />
-        <Avstand marginTop={16} />
-        <Button onClick={resetErrorBoundary}>{t('feilside.prøvPåNytt')}</Button>
-      </Avstand>
-    </Content>
+    <main id="maincontent" tabIndex={-1}>
+      <Content>
+        <Avstand marginTop={16} marginBottom={16}>
+          <Feilmelding feilmelding={{ feilmelding: t('feilside.noeGikkGalt'), tekniskFeilmelding: error }} />
+          <Avstand marginTop={16} />
+          <Button onClick={resetErrorBoundary}>{t('feilside.prøvPåNytt')}</Button>
+        </Avstand>
+      </Content>
+    </main>
   )
 }
 
