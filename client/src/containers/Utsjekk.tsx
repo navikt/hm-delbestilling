@@ -552,6 +552,7 @@ const Utsjekk = () => {
                         label={t('bestillinger.epostTekniker.label')}
                         error={valideringsFeil.some((feil) => feil.id === 'epost-tekniker')}
                         type="email"
+                        autoComplete="email"
                         value={handlekurv.epostTekniker ?? ''}
                         onChange={(event) => {
                           const epostTekniker = event.target.value

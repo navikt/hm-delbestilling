@@ -18,6 +18,7 @@ test('bestillerepost prefylles fra tidligere manuell delbestilling', async ({ pa
   })
 
   await test.step('Fyll inn epost, velg levering og send inn', async () => {
+    await expect(page.getByLabel('E-postadresse')).toHaveAttribute('autocomplete', 'email')
     await page.getByLabel('E-postadresse').fill('forste@e2e.no')
     await page.getByTestId('levering-xk-lager').check()
     await page.locator('button', { hasText: 'Send inn bestilling' }).click({ force: true })
