@@ -36,7 +36,7 @@ const Kvittering = () => {
   const delbestillingSak = state?.delbestillingSak
 
   return (
-    <main style={{ '--main-bg-color': 'white' } as React.CSSProperties}>
+    <main id="maincontent" tabIndex={-1} style={{ '--main-bg-color': 'white' } as React.CSSProperties}>
       <Content>
         {delbestillingSak && (
           <>

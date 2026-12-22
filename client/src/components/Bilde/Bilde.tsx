@@ -42,7 +42,7 @@ const Karusell = ({ imgs, navn }: { imgs: string[]; navn: string }) => {
         </div>
       </button>
       {valgtIndex > -1 && (
-        <Modal aria-label="Galleri" open onClose={() => setValgtIndex(-1)} closeOnBackdropClick>
+        <Modal aria-label={navn} open onClose={() => setValgtIndex(-1)} closeOnBackdropClick>
           <Modal.Header closeButton>{navn}</Modal.Header>
 
           <Modal.Body>
@@ -66,11 +66,12 @@ const Karusell = ({ imgs, navn }: { imgs: string[]; navn: string }) => {
                     <button
                       key={i}
                       aria-label={t('bilde.visBilde', { nummer: i + 1, antall: imgs.length, navn })}
+                      aria-pressed={valgtIndex === i}
                       className={styles.thumbnailButton}
                       onClick={() => setValgtIndex(i)}
                     >
                       <Box
-                        borderWidth="2"
+                        borderWidth={valgtIndex === i ? '4' : '2'}
                         style={{
                           display: 'flex',
                           borderColor: `var(${valgtIndex === i ? '--ax-border-neutral-strong' : '--ax-border-neutral-subtle'})`,

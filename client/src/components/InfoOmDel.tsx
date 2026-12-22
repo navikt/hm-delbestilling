@@ -19,19 +19,21 @@ const InfoOmDel = ({ del, erFastLagervare }: InfoOmDelProps) => {
     if (del.erReservedel)
       return (
         <HStack gap="space-4" align="center">
-          <WrenchIcon title="del-ikon" fontSize="1.5rem" />
+          <WrenchIcon aria-hidden="true" fontSize="1.5rem" />
           <BodyShort textColor="subtle">{t('del.type.del')}</BodyShort>
         </HStack>
       )
     if (del.erTilbehør)
       return (
         <HStack gap="space-4" align="center">
-          <PackageIcon title="tilbehør-ikon" fontSize="1.5rem" />
+          <PackageIcon aria-hidden="true" fontSize="1.5rem" />
           <BodyShort textColor="subtle">{t('del.type.tilbehor')}</BodyShort>
         </HStack>
       )
-    if (!del.erReservedel && !del.erTilbehør) return <BodyShort textColor="subtle">{t('del.type.ikkeDelEllerTilbehor')}</BodyShort>
-    if (del.erReservedel && del.erTilbehør) return <BodyShort textColor="subtle">{t('del.type.badeDelOgTilbehor')}</BodyShort>
+    if (!del.erReservedel && !del.erTilbehør)
+      return <BodyShort textColor="subtle">{t('del.type.ikkeDelEllerTilbehor')}</BodyShort>
+    if (del.erReservedel && del.erTilbehør)
+      return <BodyShort textColor="subtle">{t('del.type.badeDelOgTilbehor')}</BodyShort>
     return null
   }
 

@@ -7,3 +7,9 @@
   max-width: 415px;
   min-width: 0;
 }
+
+.delListe {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}

@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next'
 import { ArrowsCirclepathIcon } from '@navikt/aksel-icons'
 import {
   BodyLong,
+  BodyShort,
   Box,
   Button,
   Detail,
@@ -108,6 +109,7 @@ const LeggTilDel = ({ hjelpemiddel, onLeggTil, onLeggTilUkjent, handlekurv }: Pr
   }
 
   const antallSider = Math.ceil(filtrerteDeler.length / pageSize)
+  const delerPåSide = delerForSide(filtrerteDeler, page)
 
   const handleLeggTilUkjent = async () => {
     setSubmitAttempt(true)
@@ -176,93 +178,106 @@ const LeggTilDel = ({ hjelpemiddel, onLeggTil, onLeggTilUkjent, handlekurv }: Pr
 
             <Avstand marginBottom={16} />
 
-            <HStack justify="start" align="end" gap="space-4">
-              <div>
-                <Search
-                  label="Søk"
-                  variant="simple"
-                  hideLabel
-                  value={søk}
-                  onChange={(val) => {
-                    setSøk(val)
-                    if (val) {
-                      setKategoriFilter(undefined)
-                    }
-                  }}
-                />
-              </div>
-            </HStack>
+            <VStack gap="space-8">
+              <HStack justify="start" align="end" gap="space-4">
+                <div>
+                  <Search
+                    label="Søk"
+                    variant="simple"
+                    hideLabel
+                    value={søk}
+                    onChange={(val) => {
+                      setSøk(val)
+                      if (val) {
+                        setKategoriFilter(undefined)
+                      }
+                    }}
+                  />
+                </div>
+              </HStack>
+              <BodyShort role="status" aria-live="polite" aria-atomic="true">
+                {filtrerteDeler.length === 0
+                  ? t('hjelpemidler.sok.ingenTreff')
+                  : t('hjelpemidler.sok.treff', { antall: filtrerteDeler.length })}
+              </BodyShort>
+            </VStack>
           </Avstand>
 
-          {delerForSide(filtrerteDeler, page).map((del) => {
-            const erFastLagervare = del.lagerstatus.minmax
-            const erBatteri = del.kategori.toLowerCase() === 'batteri'
+          {delerPåSide.length > 0 && (
+            <VStack as="ul" className={styles.delListe}>
+              {delerPåSide.map((del) => {
+                const erFastLagervare = del.lagerstatus.minmax
+                const erBatteri = del.kategori.toLowerCase() === 'batteri'
 
-            // Batteri er i seg selv dekket av garanti i 1 år
-            const harNyligBlittBestiltBatteri =
-              erBatteri &&
-              hjelpemiddel.antallDagerSidenSistBatteribestilling !== null &&
-              hjelpemiddel.antallDagerSidenSistBatteribestilling < 365
+                // Batteri er i seg selv dekket av garanti i 1 år
+                const harNyligBlittBestiltBatteri =
+                  erBatteri &&
+                  hjelpemiddel.antallDagerSidenSistBatteribestilling !== null &&
+                  hjelpemiddel.antallDagerSidenSistBatteribestilling < 365
 
-            // Dersom hjelpemiddelet er innenfor garantitiden, så kan batteriet være dekket av garantien
-            const dekketAvHjelpemiddeletsGaranti = erBatteri && hjelpemiddel.erInnenforGaranti === true
+                // Dersom hjelpemiddelet er innenfor garantitiden, så kan batteriet være dekket av garantien
+                const dekketAvHjelpemiddeletsGaranti = erBatteri && hjelpemiddel.erInnenforGaranti === true
 
-            const erDekketAvGaranti = harNyligBlittBestiltBatteri || dekketAvHjelpemiddeletsGaranti
+                const erDekketAvGaranti = harNyligBlittBestiltBatteri || dekketAvHjelpemiddeletsGaranti
 
-            const kanBestilles = !erDekketAvGaranti
+                const kanBestilles = !erDekketAvGaranti
 
-            const tilbehorSvar = tilbehorInfo[del.hmsnr]
-            const kanBestilleTilbehor = del.erTilbehør ? tilbehorSvar?.harTilbehørFraFør === true : true
+                const tilbehorSvar = tilbehorInfo[del.hmsnr]
+                const kanBestilleTilbehor = del.erTilbehør ? tilbehorSvar?.harTilbehørFraFør === true : true
 
-            return (
-              <Avstand marginBottom={12} key={del.hmsnr}>
-                <CustomBox>
-                  <DelInnhold>
-                    <VStack gap="space-12">
-                      <FlexedStack>
-                        <Bilde imgs={del.imgs} navn={del.navn} />
-                        <Beskrivelser>
-                          <InfoOmDel del={del} erFastLagervare={erFastLagervare} />
+                return (
+                  <li key={del.hmsnr}>
+                    <Avstand marginBottom={12}>
+                      <CustomBox>
+                        <DelInnhold>
+                          <VStack gap="space-12">
+                            <FlexedStack>
+                              <Bilde imgs={del.imgs} navn={del.navn} />
+                              <Beskrivelser>
+                                <InfoOmDel del={del} erFastLagervare={erFastLagervare} />
 
-                          {harNyligBlittBestiltBatteri &&
-                          hjelpemiddel.antallDagerSidenSistBatteribestilling !== null ? (
-                            <Avstand marginTop={20}>
-                              <Detail textColor="subtle" className={infoOmDelStyles.utvidetBredde}>
-                                {t('del.antallDagerSidenSistBatteribestilling', {
-                                  count: hjelpemiddel.antallDagerSidenSistBatteribestilling,
-                                })}
-                              </Detail>
-                            </Avstand>
-                          ) : dekketAvHjelpemiddeletsGaranti ? (
-                            <Avstand marginTop={20}>
-                              <Detail className={infoOmDelStyles.utvidetBredde}>
-                                {t('del.hjelpemiddelErInnenforGarantitid')}
-                              </Detail>
-                            </Avstand>
-                          ) : null}
-                        </Beskrivelser>
-                      </FlexedStack>
-                      {del.erTilbehør && kanBestilles && (
-                        <Avstand marginTop={16}>
-                          <TilbehørSpørsmål
-                            delId={del.hmsnr}
-                            tilbehorInfo={tilbehorInfo}
-                            setTilbehorInfo={setTilbehorInfo}
-                          />
-                        </Avstand>
-                      )}
-                    </VStack>
+                                {harNyligBlittBestiltBatteri &&
+                                hjelpemiddel.antallDagerSidenSistBatteribestilling !== null ? (
+                                  <Avstand marginTop={20}>
+                                    <Detail textColor="subtle" className={infoOmDelStyles.utvidetBredde}>
+                                      {t('del.antallDagerSidenSistBatteribestilling', {
+                                        count: hjelpemiddel.antallDagerSidenSistBatteribestilling,
+                                      })}
+                                    </Detail>
+                                  </Avstand>
+                                ) : dekketAvHjelpemiddeletsGaranti ? (
+                                  <Avstand marginTop={20}>
+                                    <Detail className={infoOmDelStyles.utvidetBredde}>
+                                      {t('del.hjelpemiddelErInnenforGarantitid')}
+                                    </Detail>
+                                  </Avstand>
+                                ) : null}
+                              </Beskrivelser>
+                            </FlexedStack>
+                            {del.erTilbehør && kanBestilles && (
+                              <Avstand marginTop={16}>
+                                <TilbehørSpørsmål
+                                  delId={del.hmsnr}
+                                  tilbehorInfo={tilbehorInfo}
+                                  setTilbehorInfo={setTilbehorInfo}
+                                />
+                              </Avstand>
+                            )}
+                          </VStack>
 
-                    {kanBestilles && kanBestilleTilbehor && (
-                      <Button variant="secondary" onClick={() => onLeggTil(del)}>
-                        {t('bestillinger.bestill')}
-                      </Button>
-                    )}
-                  </DelInnhold>
-                </CustomBox>
-              </Avstand>
-            )
-          })}
+                          {kanBestilles && kanBestilleTilbehor && (
+                            <Button variant="secondary" onClick={() => onLeggTil(del)}>
+                              {t('bestillinger.bestill')}
+                            </Button>
+                          )}
+                        </DelInnhold>
+                      </CustomBox>
+                    </Avstand>
+                  </li>
+                )
+              })}
+            </VStack>
+          )}
           {antallSider > 1 && (
             <HStack justify="center">
               <Show below="md" asChild>

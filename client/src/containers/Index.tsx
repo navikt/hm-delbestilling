@@ -32,7 +32,7 @@ const Index = () => {
   }, [])
 
   return (
-    <main>
+    <main id="maincontent" tabIndex={-1}>
       <Content>
         <>
           <HjelpemiddelLookup

@@ -13,7 +13,6 @@ import {
   Heading,
   HStack,
   InfoCard,
-  Label,
   Loader,
   Radio,
   RadioGroup,
@@ -25,6 +24,7 @@ import {
 import { Avstand } from '../components/Avstand'
 import { Beskrivelser } from '../components/Beskrivelser/Beskrivelser'
 import { Bilde } from '../components/Bilde/Bilde'
+import DebugPanel from '../components/DebugPanel/DebugPanel'
 import Errors from '../components/Errors'
 import { Feilmelding, FeilmeldingInterface } from '../components/Feilmelding'
 import InfoOmDel from '../components/InfoOmDel'
@@ -33,7 +33,6 @@ import { CustomBox } from '../components/Layout/CustomBox'
 import FlexedStack from '../components/Layout/FlexedStack'
 import LeggTilDel from '../components/LeggTilDel'
 import Lenke from '../components/Lenke'
-import DebugPanel from '../components/DebugPanel/DebugPanel'
 import rest from '../services/rest'
 import { Del, Delbestilling, Handlekurv, Levering, Pilot, UkjentDel } from '../types/Types'
 import {
@@ -43,6 +42,8 @@ import {
   logSkjemavalideringFeilet,
 } from '../utils/analytics/analytics'
 import { isProd } from '../utils/utils'
+
+import styles from './Utsjekk.module.css'
 
 export interface Valideringsfeil {
   id: 'levering' | 'deler' | 'opplæring-batteri' | 'batteri-bestilt-innen-ett-år' | 'epost-tekniker'
@@ -307,24 +308,26 @@ const Utsjekk = () => {
 
   if (!handlekurv) {
     return (
-      <Content>
-        <Avstand paddingTop={32} paddingBottom={32}>
-          <GuidePanel>
-            <Trans
-              i18nKey={'error.fantIngenHandlekurv'}
-              components={{
-                link: <Lenke href="/hjelpemidler/delbestilling/" lenketekst={t('felles.forsiden')} />,
-              }}
-            />
-          </GuidePanel>
-        </Avstand>
-      </Content>
+      <main id="maincontent" tabIndex={-1}>
+        <Content>
+          <Avstand paddingTop={32} paddingBottom={32}>
+            <GuidePanel>
+              <Trans
+                i18nKey={'error.fantIngenHandlekurv'}
+                components={{
+                  link: <Lenke href="/hjelpemidler/delbestilling/" lenketekst={t('felles.forsiden')} />,
+                }}
+              />
+            </GuidePanel>
+          </Avstand>
+        </Content>
+      </main>
     )
   }
 
   console.log('handlekurv', handlekurv)
   return (
-    <main style={{ '--main-bg-color': 'white' } as React.CSSProperties}>
+    <main id="maincontent" tabIndex={-1} style={{ '--main-bg-color': 'white' } as React.CSSProperties}>
       <Content>
         <>
           {visFlereDeler && (
@@ -371,94 +374,114 @@ const Utsjekk = () => {
                 {handlekurv.deler.length === 0 && handlekurv.ukjenteDeler.length === 0 && (
                   <BodyShort>{t('bestillinger.ikkeLagtTilDeler')}</BodyShort>
                 )}
-                {handlekurv.deler.map((delLinje) => (
-                  <Avstand marginBottom={8} key={delLinje.del.hmsnr}>
-                    <CustomBox>
-                      <FlexedStack>
-                        <Bilde imgs={delLinje.del.imgs} navn={delLinje.del.navn} />
-                        <Beskrivelser>
-                          <InfoOmDel del={delLinje.del} erFastLagervare={delLinje.del.lagerstatus.minmax} />
-                        </Beskrivelser>
-                      </FlexedStack>
-                      <Box paddingBlock="space-4">
-                        <HStack gap="space-4" align="end" justify="space-between">
-                          <Button
-                            icon={<TrashIcon aria-hidden="true" />}
-                            variant="tertiary"
-                            onClick={() => handleSlettDel(delLinje.del)}
-                          >
-                            {t('bestillinger.slettDel')}
-                          </Button>
-                          <Select
-                            label="Antall"
-                            value={delLinje.antall}
-                            onChange={(e) => setAntallForDel(delLinje.del, Number(e.target.value))}
-                            size="small"
-                          >
-                            {Array.from(Array(delLinje.del.maksAntall), (_, x: number) => (
-                              <option key={x + 1} value={x + 1}>
-                                {x + 1}
-                              </option>
-                            ))}
-                          </Select>
-                        </HStack>
-                      </Box>
-                    </CustomBox>
-                  </Avstand>
-                ))}
+                {handlekurv.deler.length > 0 && (
+                  <VStack as="ul" className={styles.delliste}>
+                    {handlekurv.deler.map((delLinje) => (
+                      <li key={delLinje.del.hmsnr}>
+                        <Avstand marginBottom={8}>
+                          <CustomBox>
+                            <FlexedStack>
+                              <Bilde imgs={delLinje.del.imgs} navn={delLinje.del.navn} />
+                              <Beskrivelser>
+                                <InfoOmDel del={delLinje.del} erFastLagervare={delLinje.del.lagerstatus.minmax} />
+                              </Beskrivelser>
+                            </FlexedStack>
+                            <Box paddingBlock="space-4">
+                              <HStack gap="space-4" align="end" justify="space-between">
+                                <Button
+                                  icon={<TrashIcon aria-hidden="true" />}
+                                  variant="tertiary"
+                                  onClick={() => handleSlettDel(delLinje.del)}
+                                >
+                                  {t('bestillinger.slettDel')}
+                                </Button>
+                                <Select
+                                  label="Antall"
+                                  value={delLinje.antall}
+                                  onChange={(e) => setAntallForDel(delLinje.del, Number(e.target.value))}
+                                  size="small"
+                                >
+                                  {Array.from(Array(delLinje.del.maksAntall), (_, x: number) => (
+                                    <option key={x + 1} value={x + 1}>
+                                      {x + 1}
+                                    </option>
+                                  ))}
+                                </Select>
+                              </HStack>
+                            </Box>
+                          </CustomBox>
+                        </Avstand>
+                      </li>
+                    ))}
+                  </VStack>
+                )}
 
-                {handlekurv.ukjenteDeler.map((delLinje) => (
-                  <Avstand marginBottom={8} key={`${delLinje.delUkjent.hmsnr}-${delLinje.delUkjent.levArtNr}`}>
-                    <CustomBox>
-                      <VStack gap="space-8">
-                        {delLinje.delUkjent.hmsnr && (
-                          <HStack gap="space-8">
-                            <Label>HMS-nr:</Label>
-                            <BodyShort>{delLinje.delUkjent.hmsnr}</BodyShort>
-                          </HStack>
-                        )}
-                        {delLinje.delUkjent.levArtNr && (
-                          <HStack gap="space-8">
-                            <Label>Lev.art.nr:</Label>
-                            <BodyShort>{delLinje.delUkjent.levArtNr}</BodyShort>
-                          </HStack>
-                        )}
-                        {delLinje.delUkjent.beskrivelse && (
-                          <HStack gap="space-8">
-                            <Label>{t('leggTilDel.ukjentDel.beskrivelse')}:</Label>
-                            <BodyShort>{delLinje.delUkjent.beskrivelse}</BodyShort>
-                          </HStack>
-                        )}
-                      </VStack>
-                      <Box paddingBlock="space-4">
-                        <HStack gap="space-4" align="end" justify="space-between">
-                          <Button
-                            icon={<TrashIcon aria-hidden="true" />}
-                            variant="tertiary"
-                            onClick={() => handleSlettUkjentDel(delLinje.delUkjent)}
-                          >
-                            {t('bestillinger.slettDel')}
-                          </Button>
-                          <Select
-                            label="Antall"
-                            value={delLinje.antall}
-                            onChange={(e) => setAntallForUkjentDel(delLinje.delUkjent, Number(e.target.value))}
-                            size="small"
-                          >
-                            {Array.from(
-                              Array(delLinje.delUkjent.maksAntall ?? MAKS_ANTALL_UKJENT_DEL),
-                              (_, x: number) => (
-                                <option key={x + 1} value={x + 1}>
-                                  {x + 1}
-                                </option>
-                              )
-                            )}
-                          </Select>
-                        </HStack>
-                      </Box>
-                    </CustomBox>
-                  </Avstand>
-                ))}
+                {handlekurv.ukjenteDeler.length > 0 && (
+                  <VStack as="ul" className={styles.delliste}>
+                    {handlekurv.ukjenteDeler.map((delLinje) => (
+                      <li key={`${delLinje.delUkjent.hmsnr}-${delLinje.delUkjent.levArtNr}`}>
+                        <Avstand marginBottom={8}>
+                          <CustomBox>
+                            <VStack gap="space-8">
+                              <dl style={{ margin: 0 }}>
+                                {delLinje.delUkjent.hmsnr && (
+                                  <HStack gap="space-8">
+                                    <dt>HMS-nr:</dt>
+                                    <dd style={{ margin: 0 }}>
+                                      <BodyShort>{delLinje.delUkjent.hmsnr}</BodyShort>
+                                    </dd>
+                                  </HStack>
+                                )}
+                                {delLinje.delUkjent.levArtNr && (
+                                  <HStack gap="space-8">
+                                    <dt>Lev.art.nr:</dt>
+                                    <dd style={{ margin: 0 }}>
+                                      <BodyShort>{delLinje.delUkjent.levArtNr}</BodyShort>
+                                    </dd>
+                                  </HStack>
+                                )}
+                                {delLinje.delUkjent.beskrivelse && (
+                                  <HStack gap="space-8">
+                                    <dt>{t('leggTilDel.ukjentDel.beskrivelse')}:</dt>
+                                    <dd style={{ margin: 0 }}>
+                                      <BodyShort>{delLinje.delUkjent.beskrivelse}</BodyShort>
+                                    </dd>
+                                  </HStack>
+                                )}
+                              </dl>
+                            </VStack>
+                            <Box paddingBlock="space-4">
+                              <HStack gap="space-4" align="end" justify="space-between">
+                                <Button
+                                  icon={<TrashIcon aria-hidden="true" />}
+                                  variant="tertiary"
+                                  onClick={() => handleSlettUkjentDel(delLinje.delUkjent)}
+                                >
+                                  {t('bestillinger.slettDel')}
+                                </Button>
+                                <Select
+                                  label="Antall"
+                                  value={delLinje.antall}
+                                  onChange={(e) => setAntallForUkjentDel(delLinje.delUkjent, Number(e.target.value))}
+                                  size="small"
+                                >
+                                  {Array.from(
+                                    Array(delLinje.delUkjent.maksAntall ?? MAKS_ANTALL_UKJENT_DEL),
+                                    (_, x: number) => (
+                                      <option key={x + 1} value={x + 1}>
+                                        {x + 1}
+                                      </option>
+                                    )
+                                  )}
+                                </Select>
+                              </HStack>
+                            </Box>
+                          </CustomBox>
+                        </Avstand>
+                      </li>
+                    ))}
+                  </VStack>
+                )}
 
                 <Avstand marginBottom={16} />
                 <Button variant="secondary" onClick={() => setVisFlereDeler(true)}>
@@ -530,6 +553,7 @@ const Utsjekk = () => {
                         label={t('bestillinger.epostTekniker.label')}
                         error={valideringsFeil.some((feil) => feil.id === 'epost-tekniker')}
                         type="email"
+                        autoComplete="email"
                         value={handlekurv.epostTekniker ?? ''}
                         onChange={(event) => {
                           const epostTekniker = event.target.value

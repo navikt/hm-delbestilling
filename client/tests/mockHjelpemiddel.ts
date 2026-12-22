@@ -44,7 +44,10 @@ const hjelpemiddel: Hjelpemiddel = {
   deler: [
     {
       ...lagDel('Hjul', '123456', 'Hjul'),
-      imgs: ['data:image/svg+xml,%3Csvg xmlns="http://www.w3.org/2000/svg" width="10" height="10"%3E%3C/svg%3E'],
+      imgs: [
+        'data:image/svg+xml,%3Csvg xmlns="http://www.w3.org/2000/svg" width="10" height="10"%3E%3C/svg%3E',
+        'data:image/svg+xml,%3Csvg xmlns="http://www.w3.org/2000/svg" width="10" height="10"%3E%3C/svg%3E',
+      ],
     },
     lagDel('Batteri', '234567', 'Batteri'),
     lagDel('Batterilader', '345678', 'Batterilader'),

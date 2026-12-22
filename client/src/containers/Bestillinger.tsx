@@ -12,7 +12,7 @@ const Bestillinger = () => {
   const navigate = useNavigate()
 
   return (
-    <main>
+    <main id="maincontent" tabIndex={-1}>
       <Content>
         <Button icon={<ArrowLeftIcon />} variant="tertiary" onClick={() => navigate('/')}>
           Tilbake
