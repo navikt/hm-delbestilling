@@ -43,6 +43,19 @@ test('happy path', async ({ page }) => {
   await test.step('Forvent at hjelpemiddel er funnet og velg del', async () => {
     await expect(page.getByTestId('hjelpemiddel-navn')).toHaveText('Bestilling til Minicrosser X2 4W 15 km/t')
     await expectNoA11yViolations(page)
+
+    await page.getByRole('button', { name: 'Vis bildegalleri for Hjul' }).click()
+    const firstThumbnail = page.getByRole('button', { name: 'Vis bilde 1 av 2: Hjul' })
+    const secondThumbnail = page.getByRole('button', { name: 'Vis bilde 2 av 2: Hjul' })
+    await expect(firstThumbnail).toHaveAttribute('aria-pressed', 'true')
+    await expect(firstThumbnail.locator(':scope > div')).toHaveCSS('border-width', '4px')
+    await expect(secondThumbnail).toHaveAttribute('aria-pressed', 'false')
+    await expect(secondThumbnail.locator(':scope > div')).toHaveCSS('border-width', '2px')
+    await secondThumbnail.click()
+    await expect(firstThumbnail).toHaveAttribute('aria-pressed', 'false')
+    await expect(secondThumbnail).toHaveAttribute('aria-pressed', 'true')
+    await page.keyboard.press('Escape')
+
     await page.locator('button', { hasText: 'Bestill' }).first().click()
   })
 

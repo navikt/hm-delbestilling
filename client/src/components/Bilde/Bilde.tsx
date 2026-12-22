@@ -66,11 +66,12 @@ const Karusell = ({ imgs, navn }: { imgs: string[]; navn: string }) => {
                     <button
                       key={i}
                       aria-label={t('bilde.visBilde', { nummer: i + 1, antall: imgs.length, navn })}
+                      aria-pressed={valgtIndex === i}
                       className={styles.thumbnailButton}
                       onClick={() => setValgtIndex(i)}
                     >
                       <Box
-                        borderWidth="2"
+                        borderWidth={valgtIndex === i ? '4' : '2'}
                         style={{
                           display: 'flex',
                           borderColor: `var(${valgtIndex === i ? '--ax-border-neutral-strong' : '--ax-border-neutral-subtle'})`,
