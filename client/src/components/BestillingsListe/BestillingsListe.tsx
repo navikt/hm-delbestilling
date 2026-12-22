@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useNavigate } from 'react-router-dom'
 
-import { Button, Loader } from '@navikt/ds-react'
+import { Button, List, Loader } from '@navikt/ds-react'
 
 import useAuth from '../../hooks/useAuth'
 import rest from '../../services/rest'
@@ -86,11 +86,13 @@ const BestillingsListe = ({ text, maksBestillinger }: Props) => {
   return (
     <>
       {tidligereBestillinger && tidligereBestillinger.length > 0 ? (
-        <>
+        <List className={styles.bestillingsliste}>
           {tidligereBestillinger.map((sak) => (
-            <BestillingsKort key={sak.delbestilling.id} sak={sak} />
+            <List.Item key={sak.delbestilling.id}>
+              <BestillingsKort sak={sak} />
+            </List.Item>
           ))}
-        </>
+        </List>
       ) : henterTidligereBestillinger ? (
         <div className={styles.loaderContainer}>
           <Loader size="2xlarge" />

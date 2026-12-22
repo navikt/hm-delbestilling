@@ -22,6 +22,10 @@ test('hjelpemiddel kan ikke legges til som del, men et annet HMS-nr kan legges t
   await page.getByRole('button', { name: 'Bestill', exact: true }).last().click({ force: true })
   await expect(page).toHaveURL(/\/utsjekk/)
   await expect(page.getByText('En ukjent del')).toBeVisible()
+  await expect(page.locator('main ul')).toHaveCount(1)
+  await expect(page.getByRole('listitem').filter({ hasText: 'En ukjent del' })).toHaveCount(1)
+  await expect(page.locator('dt').filter({ hasText: 'Beskriv kort' })).toBeVisible()
+  await expect(page.locator('dd').filter({ hasText: 'En ukjent del' })).toBeVisible()
 })
 
 for (const [hmsnr, feilmelding] of [

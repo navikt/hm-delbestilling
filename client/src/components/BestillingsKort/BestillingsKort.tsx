@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next'
 import { useReactToPrint } from 'react-to-print'
 
 import { PrinterSmallIcon } from '@navikt/aksel-icons'
-import { BodyShort, Box, Button, Detail, Heading, HStack, InlineMessage, VStack } from '@navikt/ds-react'
+import { BodyShort, Box, Button, Detail, Heading, HStack, InlineMessage, List, VStack } from '@navikt/ds-react'
 
 import { formaterNorskDato } from '../../helpers/utils'
 import { DelbestillingSak, Levering, Ordrestatus } from '../../types/Types'
@@ -52,55 +52,59 @@ const BestillingsKort = ({ sak }: Props) => {
           {sak.delbestilling.brukernr && <Detail>Brukernr. {sak.delbestilling.brukernr}</Detail>}
         </HStack>
         <Avstand marginBottom={16} />
-        {sak.delbestilling.deler.map((dellinje, index) => (
-          <div key={index} className={styles.dellinje}>
-            <VStack gap="space-4">
-              <HStack justify="space-between">
-                <BodyShort size="medium" style={{ marginBottom: '0' }}>
-                  {dellinje.del.navn}
-                </BodyShort>
-                <BodyShort size="medium">{dellinje.antall} stk</BodyShort>
-              </HStack>
-              <BodyShort size="medium" textColor="subtle">
-                HMS-nr. {dellinje.del.hmsnr}
-              </BodyShort>
-              <div className={styles.skjulForPrint}>
-                {dellinje.lagerstatusPåBestillingstidspunkt &&
-                  dellinje.antall > dellinje.lagerstatusPåBestillingstidspunkt.antallDelerPåLager && (
-                    <InlineMessage status="info">{t('bestillinger.del.ikkePåLager')}</InlineMessage>
-                  )}
-              </div>
-              <div className={styles.skjulForPrint}>
-                {!visOrdrestatusTag && <DellinjestatusTag dellinje={dellinje} />}
-              </div>
-            </VStack>
-          </div>
-        ))}
+        {(sak.delbestilling.deler.length > 0 || sak.delbestilling.ukjenteDeler.length > 0) && (
+          <List className={styles.delliste}>
+            {sak.delbestilling.deler.map((dellinje, index) => (
+              <List.Item key={index} className={styles.dellinje}>
+                <VStack gap="space-4">
+                  <HStack justify="space-between">
+                    <BodyShort size="medium" style={{ marginBottom: '0' }}>
+                      {dellinje.del.navn}
+                    </BodyShort>
+                    <BodyShort size="medium">{dellinje.antall} stk</BodyShort>
+                  </HStack>
+                  <BodyShort size="medium" textColor="subtle">
+                    HMS-nr. {dellinje.del.hmsnr}
+                  </BodyShort>
+                  <div className={styles.skjulForPrint}>
+                    {dellinje.lagerstatusPåBestillingstidspunkt &&
+                      dellinje.antall > dellinje.lagerstatusPåBestillingstidspunkt.antallDelerPåLager && (
+                        <InlineMessage status="info">{t('bestillinger.del.ikkePåLager')}</InlineMessage>
+                      )}
+                  </div>
+                  <div className={styles.skjulForPrint}>
+                    {!visOrdrestatusTag && <DellinjestatusTag dellinje={dellinje} />}
+                  </div>
+                </VStack>
+              </List.Item>
+            ))}
 
-        {sak.delbestilling.ukjenteDeler.map((dellinjeUkjentDel, index) => (
-          <div key={index} className={styles.dellinje}>
-            <VStack gap="space-4">
-              <HStack justify="space-between">
-                {dellinjeUkjentDel.delUkjent.hmsnr && (
-                  <BodyShort size="medium" style={{ marginBottom: '0' }}>
-                    HMS-nr. {dellinjeUkjentDel.delUkjent.hmsnr}{' '}
-                  </BodyShort>
-                )}
-                {dellinjeUkjentDel.delUkjent.levArtNr && (
-                  <BodyShort size="medium" style={{ marginBottom: '0' }}>
-                    Lev.art.nr. {dellinjeUkjentDel.delUkjent.levArtNr}{' '}
-                  </BodyShort>
-                )}
-                <BodyShort size="medium">{dellinjeUkjentDel.antall} stk</BodyShort>
-              </HStack>
-              {dellinjeUkjentDel.delUkjent.beskrivelse && (
-                <BodyShort size="medium" textColor="subtle">
-                  {dellinjeUkjentDel.delUkjent.beskrivelse}
-                </BodyShort>
-              )}
-            </VStack>
-          </div>
-        ))}
+            {sak.delbestilling.ukjenteDeler.map((dellinjeUkjentDel, index) => (
+              <List.Item key={index} className={styles.dellinje}>
+                <VStack gap="space-4">
+                  <HStack justify="space-between">
+                    {dellinjeUkjentDel.delUkjent.hmsnr && (
+                      <BodyShort size="medium" style={{ marginBottom: '0' }}>
+                        HMS-nr. {dellinjeUkjentDel.delUkjent.hmsnr}{' '}
+                      </BodyShort>
+                    )}
+                    {dellinjeUkjentDel.delUkjent.levArtNr && (
+                      <BodyShort size="medium" style={{ marginBottom: '0' }}>
+                        Lev.art.nr. {dellinjeUkjentDel.delUkjent.levArtNr}{' '}
+                      </BodyShort>
+                    )}
+                    <BodyShort size="medium">{dellinjeUkjentDel.antall} stk</BodyShort>
+                  </HStack>
+                  {dellinjeUkjentDel.delUkjent.beskrivelse && (
+                    <BodyShort size="medium" textColor="subtle">
+                      {dellinjeUkjentDel.delUkjent.beskrivelse}
+                    </BodyShort>
+                  )}
+                </VStack>
+              </List.Item>
+            ))}
+          </List>
+        )}
         <Avstand marginBottom={16} />
 
         <BodyShort size="small" spacing>

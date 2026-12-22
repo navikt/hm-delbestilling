@@ -10,3 +10,14 @@
   display: flex;
   justify-content: flex-end;
 }
+
+.bestillingsliste {
+  & :global(.aksel-list__item-marker) {
+    display: none;
+  }
+
+  & :global(ul) > :global(.aksel-list__item) {
+    display: block;
+    margin-block-end: 0;
+  }
+}

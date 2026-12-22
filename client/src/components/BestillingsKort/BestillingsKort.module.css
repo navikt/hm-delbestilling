@@ -1,11 +1,22 @@
 /* BestillingsKort component styles */
+.delliste {
+  & :global(.aksel-list__item-marker) {
+    display: none;
+  }
+
+  & :global(ul) > :global(.aksel-list__item) {
+    display: block;
+    margin-block-end: 0;
+  }
+
+  & :global(ul) > .dellinje:not(:last-child) {
+    margin-block-end: 0.5rem;
+  }
+}
+
 .dellinje {
   border-bottom: 1px solid var(--ax-border-neutral-subtle);
   padding: 8px 0;
-}
-
-.dellinje:not(:last-child) {
-  margin-bottom: 0.5rem;
 }
 
 .skjulForPrint {
