@@ -1,15 +1,10 @@
 /* BestillingsKort component styles */
 .delliste {
-  & :global(.aksel-list__item-marker) {
-    display: none;
-  }
+  list-style: none;
+  margin: 0;
+  padding: 0;
 
-  & :global(ul) > :global(.aksel-list__item) {
-    display: block;
-    margin-block-end: 0;
-  }
-
-  & :global(ul) > .dellinje:not(:last-child) {
+  & > .dellinje:not(:last-child) {
     margin-block-end: 0.5rem;
   }
 }

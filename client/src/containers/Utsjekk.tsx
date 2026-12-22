@@ -13,7 +13,6 @@ import {
   Heading,
   HStack,
   InfoCard,
-  List,
   Loader,
   Radio,
   RadioGroup,
@@ -376,9 +375,9 @@ const Utsjekk = () => {
                   <BodyShort>{t('bestillinger.ikkeLagtTilDeler')}</BodyShort>
                 )}
                 {handlekurv.deler.length > 0 && (
-                  <List className={styles.delliste}>
+                  <VStack as="ul" className={styles.delliste}>
                     {handlekurv.deler.map((delLinje) => (
-                      <List.Item key={delLinje.del.hmsnr}>
+                      <li key={delLinje.del.hmsnr}>
                         <Avstand marginBottom={8}>
                           <CustomBox>
                             <FlexedStack>
@@ -412,15 +411,15 @@ const Utsjekk = () => {
                             </Box>
                           </CustomBox>
                         </Avstand>
-                      </List.Item>
+                      </li>
                     ))}
-                  </List>
+                  </VStack>
                 )}
 
                 {handlekurv.ukjenteDeler.length > 0 && (
-                  <List className={styles.delliste}>
+                  <VStack as="ul" className={styles.delliste}>
                     {handlekurv.ukjenteDeler.map((delLinje) => (
-                      <List.Item key={`${delLinje.delUkjent.hmsnr}-${delLinje.delUkjent.levArtNr}`}>
+                      <li key={`${delLinje.delUkjent.hmsnr}-${delLinje.delUkjent.levArtNr}`}>
                         <Avstand marginBottom={8}>
                           <CustomBox>
                             <VStack gap="space-8">
@@ -479,9 +478,9 @@ const Utsjekk = () => {
                             </Box>
                           </CustomBox>
                         </Avstand>
-                      </List.Item>
+                      </li>
                     ))}
-                  </List>
+                  </VStack>
                 )}
 
                 <Avstand marginBottom={16} />

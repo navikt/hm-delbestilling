@@ -12,7 +12,6 @@ import {
   HStack,
   InfoCard,
   InlineMessage,
-  List,
   Pagination,
   Search,
   Show,
@@ -205,7 +204,7 @@ const LeggTilDel = ({ hjelpemiddel, onLeggTil, onLeggTilUkjent, handlekurv }: Pr
           </Avstand>
 
           {delerPåSide.length > 0 && (
-            <List className={styles.delListe}>
+            <VStack as="ul" className={styles.delListe}>
               {delerPåSide.map((del) => {
                 const erFastLagervare = del.lagerstatus.minmax
                 const erBatteri = del.kategori.toLowerCase() === 'batteri'
@@ -227,7 +226,7 @@ const LeggTilDel = ({ hjelpemiddel, onLeggTil, onLeggTilUkjent, handlekurv }: Pr
                 const kanBestilleTilbehor = del.erTilbehør ? tilbehorSvar?.harTilbehørFraFør === true : true
 
                 return (
-                  <List.Item key={del.hmsnr}>
+                  <li key={del.hmsnr}>
                     <Avstand marginBottom={12}>
                       <CustomBox>
                         <DelInnhold>
@@ -274,10 +273,10 @@ const LeggTilDel = ({ hjelpemiddel, onLeggTil, onLeggTilUkjent, handlekurv }: Pr
                         </DelInnhold>
                       </CustomBox>
                     </Avstand>
-                  </List.Item>
+                  </li>
                 )
               })}
-            </List>
+            </VStack>
           )}
           {antallSider > 1 && (
             <HStack justify="center">

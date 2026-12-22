@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next'
 import { useReactToPrint } from 'react-to-print'
 
 import { PrinterSmallIcon } from '@navikt/aksel-icons'
-import { BodyShort, Box, Button, Detail, Heading, HStack, InlineMessage, List, VStack } from '@navikt/ds-react'
+import { BodyShort, Box, Button, Detail, Heading, HStack, InlineMessage, VStack } from '@navikt/ds-react'
 
 import { formaterNorskDato } from '../../helpers/utils'
 import { DelbestillingSak, Levering, Ordrestatus } from '../../types/Types'
@@ -53,9 +53,9 @@ const BestillingsKort = ({ sak }: Props) => {
         </HStack>
         <Avstand marginBottom={16} />
         {(sak.delbestilling.deler.length > 0 || sak.delbestilling.ukjenteDeler.length > 0) && (
-          <List className={styles.delliste}>
+          <VStack as="ul" className={styles.delliste}>
             {sak.delbestilling.deler.map((dellinje, index) => (
-              <List.Item key={index} className={styles.dellinje}>
+              <li key={index} className={styles.dellinje}>
                 <VStack gap="space-4">
                   <HStack justify="space-between">
                     <BodyShort size="medium" style={{ marginBottom: '0' }}>
@@ -76,11 +76,11 @@ const BestillingsKort = ({ sak }: Props) => {
                     {!visOrdrestatusTag && <DellinjestatusTag dellinje={dellinje} />}
                   </div>
                 </VStack>
-              </List.Item>
+              </li>
             ))}
 
             {sak.delbestilling.ukjenteDeler.map((dellinjeUkjentDel, index) => (
-              <List.Item key={index} className={styles.dellinje}>
+              <li key={index} className={styles.dellinje}>
                 <VStack gap="space-4">
                   <HStack justify="space-between">
                     {dellinjeUkjentDel.delUkjent.hmsnr && (
@@ -101,9 +101,9 @@ const BestillingsKort = ({ sak }: Props) => {
                     </BodyShort>
                   )}
                 </VStack>
-              </List.Item>
+              </li>
             ))}
-          </List>
+          </VStack>
         )}
         <Avstand marginBottom={16} />
 
