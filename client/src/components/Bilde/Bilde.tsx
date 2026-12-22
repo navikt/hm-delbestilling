@@ -42,7 +42,7 @@ const Karusell = ({ imgs, navn }: { imgs: string[]; navn: string }) => {
         </div>
       </button>
       {valgtIndex > -1 && (
-        <Modal aria-label="Galleri" open onClose={() => setValgtIndex(-1)} closeOnBackdropClick>
+        <Modal aria-label={navn} open onClose={() => setValgtIndex(-1)} closeOnBackdropClick>
           <Modal.Header closeButton>{navn}</Modal.Header>
 
           <Modal.Body>

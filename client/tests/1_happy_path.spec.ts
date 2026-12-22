@@ -55,6 +55,7 @@ test('happy path', async ({ page }) => {
     await expectNoA11yViolations(page)
 
     await page.getByRole('button', { name: 'Vis bildegalleri for Hjul' }).click()
+    await expect(page.getByRole('dialog', { name: 'Hjul' })).toBeVisible()
     const firstThumbnail = page.getByRole('button', { name: 'Vis bilde 1 av 2: Hjul' })
     const secondThumbnail = page.getByRole('button', { name: 'Vis bilde 2 av 2: Hjul' })
     await expect(firstThumbnail).toHaveAttribute('aria-pressed', 'true')
