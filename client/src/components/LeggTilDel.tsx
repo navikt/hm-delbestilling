@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next'
 import { ArrowsCirclepathIcon } from '@navikt/aksel-icons'
 import {
   BodyLong,
+  BodyShort,
   Box,
   Button,
   Detail,
@@ -178,22 +179,29 @@ const LeggTilDel = ({ hjelpemiddel, onLeggTil, onLeggTilUkjent, handlekurv }: Pr
 
             <Avstand marginBottom={16} />
 
-            <HStack justify="start" align="end" gap="space-4">
-              <div>
-                <Search
-                  label="Søk"
-                  variant="simple"
-                  hideLabel
-                  value={søk}
-                  onChange={(val) => {
-                    setSøk(val)
-                    if (val) {
-                      setKategoriFilter(undefined)
-                    }
-                  }}
-                />
-              </div>
-            </HStack>
+            <VStack gap="space-8">
+              <HStack justify="start" align="end" gap="space-4">
+                <div>
+                  <Search
+                    label="Søk"
+                    variant="simple"
+                    hideLabel
+                    value={søk}
+                    onChange={(val) => {
+                      setSøk(val)
+                      if (val) {
+                        setKategoriFilter(undefined)
+                      }
+                    }}
+                  />
+                </div>
+              </HStack>
+              <BodyShort role="status" aria-live="polite" aria-atomic="true">
+                {filtrerteDeler.length === 0
+                  ? t('hjelpemidler.sok.ingenTreff')
+                  : t('hjelpemidler.sok.treff', { antall: filtrerteDeler.length })}
+              </BodyShort>
+            </VStack>
           </Avstand>
 
           {delerPåSide.length > 0 && (
