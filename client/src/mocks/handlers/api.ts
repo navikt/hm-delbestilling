@@ -1,5 +1,5 @@
 import { StatusCodes } from 'http-status-codes'
-import { delay, http, HttpResponse } from 'msw'
+import { delay, http, HttpResponse, JsonBodyType } from 'msw'
 
 import delBestillingMock from '../../services/delbestilling-mock.json'
 import dellisteMock from '../../services/delliste-mock.json'
@@ -23,12 +23,38 @@ import {
 } from '../../types/HttpTypes'
 import { Del, DelbestillingSak, Ordrestatus } from '../../types/Types'
 import { isLocal } from '../../utils/utils'
+import { getMockState, HjelpemiddelOppslagScenario, setSisteOppslagBatteri } from '../mockState'
 
 let tidligereBestillinger = delBestillingMock as unknown as DelbestillingSak[]
 let tidligereBestillingerKommune = delBestillingMock as unknown as DelbestillingSak[]
 let sisteBestillerepost: string | null = 'tekniker@nav.no'
 
 const API_PATH = isLocal() ? DELBESTILLING_API_PATH : DELBESTILLING_PUBLIC_API_PATH
+
+const hjelpemiddelOppslagFeilrespons = <T extends JsonBodyType>(scenario: HjelpemiddelOppslagScenario) => {
+  if (scenario === 'FOR_MANGE_OPPSLAG') {
+    throw new HttpResponse('Too many requests', { status: StatusCodes.TOO_MANY_REQUESTS })
+  }
+  if (scenario !== 'NORMAL') {
+    return HttpResponse.json<T>({ hjelpemiddel: undefined, feil: scenario, piloter: [] } as unknown as T, {
+      status: StatusCodes.NOT_FOUND,
+    })
+  }
+  return undefined
+}
+
+const registrerBatteriFraOppslag = (oppslag: OppslagResponse): OppslagResponse => {
+  setSisteOppslagBatteri(oppslag.hjelpemiddel?.antallDagerSidenSistBatteribestilling)
+  return oppslag
+}
+
+const innsendingFeilStatus: Partial<Record<DelbestillingFeil, number>> = {
+  [DelbestillingFeil.INGET_UTLÅN]: StatusCodes.NOT_FOUND,
+  [DelbestillingFeil.BRUKER_IKKE_FUNNET]: StatusCodes.NOT_FOUND,
+  [DelbestillingFeil.KAN_IKKE_BESTILLE]: StatusCodes.NOT_FOUND,
+  [DelbestillingFeil.LAGERENHET_IKKE_FUNNET]: StatusCodes.NOT_FOUND,
+  [DelbestillingFeil.UGYLDIG_DEL]: StatusCodes.BAD_REQUEST,
+}
 
 const apiHandlers = [
   http.post<{ hmsnr: string }, OppslagRequest, OppslagResponse>(
@@ -39,79 +65,68 @@ const apiHandlers = [
 
       await delay(250)
 
-      if (hmsnr === '333333') {
-        return HttpResponse.json(
-          { hjelpemiddel: undefined, feil: OppslagFeil.INGET_UTLÅN, piloter: [] },
-          { status: StatusCodes.NOT_FOUND }
-        )
-      }
-
-      if (hmsnr === '000000') {
-        return HttpResponse.json(
-          { hjelpemiddel: undefined, feil: OppslagFeil.TILBYR_IKKE_HJELPEMIDDEL, piloter: [] },
-          { status: StatusCodes.NOT_FOUND }
-        )
-      }
-
-      if (hmsnr === '444444') {
-        throw new HttpResponse('Too many requests', { status: StatusCodes.TOO_MANY_REQUESTS })
+      const feilrespons = hjelpemiddelOppslagFeilrespons<OppslagResponse>(getMockState().hjelpemiddelOppslag)
+      if (feilrespons) {
+        return feilrespons
       }
 
       // For lokal testing uten kall mot backend
       if (hmsnr === '999999') {
-        return HttpResponse.json({
-          hjelpemiddel: {
-            navn: 'Et helt supert hjelpemiddel',
-            hmsnr,
-            deler: [
-              {
-                navn: 'En helt super del',
-                hmsnr: '123456',
-                levArtNr: null,
-                imgs: [],
-                kategori: 'Annet',
-                maksAntall: 4,
-                defaultAntall: 1,
-                lagerstatus: {
-                  organisasjons_id: 263,
-                  organisasjons_navn: '*05 Oppland',
-                  artikkelnummer: '123456',
-                  minmax: true,
-                  tilgjengelig: 10,
-                  antallDelerPåLager: 10,
+        return HttpResponse.json(
+          registrerBatteriFraOppslag({
+            hjelpemiddel: {
+              navn: 'Et helt supert hjelpemiddel',
+              hmsnr,
+              deler: [
+                {
+                  navn: 'En helt super del',
+                  hmsnr: '123456',
+                  levArtNr: null,
+                  imgs: [],
+                  kategori: 'Annet',
+                  maksAntall: 4,
+                  defaultAntall: 1,
+                  lagerstatus: {
+                    organisasjons_id: 263,
+                    organisasjons_navn: '*05 Oppland',
+                    artikkelnummer: '123456',
+                    minmax: true,
+                    tilgjengelig: 10,
+                    antallDelerPåLager: 10,
+                  },
+                  kilde: 'Narnia',
+                  erReservedel: true,
+                  erTilbehør: false,
                 },
-                kilde: 'Narnia',
-                erReservedel: true,
-                erTilbehør: false,
-              },
-              {
-                navn: 'Enda en helt super del',
-                hmsnr: '345678',
-                levArtNr: null,
-                imgs: [],
-                kategori: 'Annet',
-                maksAntall: 4,
-                defaultAntall: 1,
-                lagerstatus: {
-                  organisasjons_id: 263,
-                  organisasjons_navn: '*05 Oppland',
-                  artikkelnummer: '345678',
-                  minmax: true,
-                  tilgjengelig: 10,
-                  antallDelerPåLager: 10,
+                {
+                  navn: 'Enda en helt super del',
+                  hmsnr: '345678',
+                  levArtNr: null,
+                  imgs: [],
+                  kategori: 'Annet',
+                  maksAntall: 4,
+                  defaultAntall: 1,
+                  lagerstatus: {
+                    organisasjons_id: 263,
+                    organisasjons_navn: '*05 Oppland',
+                    artikkelnummer: '345678',
+                    minmax: true,
+                    tilgjengelig: 10,
+                    antallDelerPåLager: 10,
+                  },
+                  kilde: 'Narnia',
+                  erReservedel: true,
+                  erTilbehør: false,
                 },
-                kilde: 'Narnia',
-                erReservedel: true,
-                erTilbehør: false,
-              },
-            ],
-            antallDagerSidenSistBatteribestilling: null,
-            erInnenforGaranti: false,
-            antallÅrGaranti: false,
-          },
-          feil: undefined,
-          piloter: [],
-        })
+              ],
+              antallDagerSidenSistBatteribestilling: null,
+              erInnenforGaranti: false,
+              antallÅrGaranti: false,
+            },
+            feil: undefined,
+            piloter: [],
+          })
+        )
       }
 
       const response = await fetch(`${API_PATH}/oppslag-ekstern-dev-deler`, {
@@ -122,7 +137,7 @@ const apiHandlers = [
         },
       })
 
-      return HttpResponse.json(await response.json())
+      return HttpResponse.json(registrerBatteriFraOppslag(await response.json()))
     }
   ),
   http.get<{ hmsnr: string }, {}, OppslagResponseUtenDeler>(
@@ -132,22 +147,14 @@ const apiHandlers = [
 
       await delay(250)
 
-      if (hmsnr === '333333') {
-        return HttpResponse.json(
-          { hjelpemiddel: undefined, feil: OppslagFeil.INGET_UTLÅN },
-          { status: StatusCodes.NOT_FOUND }
-        )
-      }
-
-      if (hmsnr === '000000') {
-        return HttpResponse.json(
-          { hjelpemiddel: undefined, feil: OppslagFeil.TILBYR_IKKE_HJELPEMIDDEL },
-          { status: StatusCodes.NOT_FOUND }
-        )
-      }
-
-      if (hmsnr === '444444') {
-        throw new HttpResponse('Too many requests', { status: StatusCodes.TOO_MANY_REQUESTS })
+      // Oppslag på kun hmsnr sjekker grunndata, ikke utlån. Utlån sjekkes først når serienr/brukernr er oppgitt.
+      const scenario = getMockState().hjelpemiddelOppslag
+      const feilrespons =
+        scenario === OppslagFeil.INGET_UTLÅN
+          ? undefined
+          : hjelpemiddelOppslagFeilrespons<OppslagResponseUtenDeler>(scenario)
+      if (feilrespons) {
+        return feilrespons
       }
 
       // For lokal testing uten kall mot backend
@@ -185,16 +192,18 @@ const apiHandlers = [
 
       await delay(250)
 
-      if (hmsnr === '333333' || levArtNr === 'FEIL') {
+      const scenario = getMockState().delOppslag
+
+      if (scenario === 'SERVERFEIL') {
         throw new HttpResponse('Internal server error', { status: StatusCodes.INTERNAL_SERVER_ERROR })
       }
 
-      if (hmsnr === '444444') {
+      if (scenario === 'FOR_MANGE_OPPSLAG') {
         throw new HttpResponse('Too many requests', { status: StatusCodes.TOO_MANY_REQUESTS })
       }
 
-      // For lokal testing uten kall mot backend
-      if (hmsnr === '999999') {
+      // 999999 er det lokale mock-hjelpemiddelet, og kan derfor ikke legges til som del
+      if (scenario === 'ER_HJELPEMIDDEL' || hmsnr === '999999') {
         return HttpResponse.json(
           { feil: DelOppslagFeil.ER_HJELPEMIDDEL, hjelpemiddelnavn: 'Et helt supert hjelpemiddel' },
           { status: StatusCodes.UNPROCESSABLE_ENTITY }
@@ -254,78 +263,19 @@ const apiHandlers = [
 
       const id = delbestilling.id
 
-      if (delbestilling.serienr === '000000') {
-        return HttpResponse.json(
-          {
-            id,
-            feil: DelbestillingFeil.BRUKER_IKKE_FUNNET,
-            saksnummer: null,
-            delbestillingSak: null,
-          },
-          { status: StatusCodes.NOT_FOUND }
-        )
-      }
+      const scenario = getMockState().innsending
+      const harBatteri = delbestilling.deler.some((delLinje) => delLinje.del.kategori === 'Batteri')
 
-      if (delbestilling.hmsnr === '222222' && delbestilling.serienr === '111111') {
+      // Batterikurs kreves bare når bestillingen inneholder batteri
+      if (scenario !== 'NORMAL' && (scenario !== DelbestillingFeil.MANGLER_BATTERIKURS || harBatteri)) {
         return HttpResponse.json(
           {
             id,
-            feil: DelbestillingFeil.BESTILLE_TIL_SEG_SELV,
+            feil: scenario,
             saksnummer: null,
             delbestillingSak: null,
           },
-          { status: StatusCodes.FORBIDDEN }
-        )
-      }
-
-      if (delbestilling.hmsnr === '222222' && delbestilling.serienr === '444444') {
-        return HttpResponse.json(
-          {
-            id,
-            feil: DelbestillingFeil.ULIK_GEOGRAFISK_TILKNYTNING,
-            saksnummer: null,
-            delbestillingSak: null,
-          },
-          { status: StatusCodes.FORBIDDEN }
-        )
-      }
-
-      if (delbestilling.hmsnr === '222222' && delbestilling.serienr === '555555') {
-        return HttpResponse.json(
-          {
-            id,
-            feil: DelbestillingFeil.KAN_IKKE_BESTILLE,
-            saksnummer: null,
-            delbestillingSak: null,
-          },
-          { status: StatusCodes.NOT_FOUND }
-        )
-      }
-
-      if (delbestilling.hmsnr === '222222' && delbestilling.serienr === '666666') {
-        return HttpResponse.json(
-          {
-            id,
-            feil: DelbestillingFeil.FOR_MANGE_BESTILLINGER_SISTE_24_TIMER,
-            saksnummer: null,
-            delbestillingSak: null,
-          },
-          { status: StatusCodes.FORBIDDEN }
-        )
-      }
-
-      if (
-        delbestilling.serienr === '777777' &&
-        delbestilling.deler.some((delLinje) => delLinje.del.kategori === 'Batteri')
-      ) {
-        return HttpResponse.json(
-          {
-            id,
-            feil: DelbestillingFeil.MANGLER_BATTERIKURS,
-            saksnummer: null,
-            delbestillingSak: null,
-          },
-          { status: StatusCodes.FORBIDDEN }
+          { status: innsendingFeilStatus[scenario] ?? StatusCodes.FORBIDDEN }
         )
       }
 
@@ -372,7 +322,7 @@ const apiHandlers = [
 
   http.post<{}, {}, XKLagerResponse>(`${DELBESTILLING_API_PATH}/xk-lager`, async () => {
     await delay(250)
-    return HttpResponse.json({ xkLager: true })
+    return HttpResponse.json({ xkLager: getMockState().harXKLager })
   }),
 
   http.get<{}, {}, DelbestillingSak[]>(`${DELBESTILLING_API_PATH}/delbestilling`, async () => {

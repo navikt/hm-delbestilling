@@ -1,5 +1,8 @@
 import test, { expect } from '@playwright/test'
 
+import type { DelOppslagScenario } from '../src/mocks/mockState'
+import { updateMockState } from './mockState'
+
 test.beforeEach(async ({ page }) => {
   await page.goto('/hjelpemidler/delbestilling/deler?hmsnr=999999&serienr=123456')
   await expect(page.getByTestId('hjelpemiddel-navn')).toHaveText('Bestilling til Et helt supert hjelpemiddel')
@@ -28,18 +31,20 @@ test('hjelpemiddel kan ikke legges til som del, men et annet HMS-nr kan legges t
   await expect(page.locator('dd').filter({ hasText: 'En ukjent del' })).toBeVisible()
 })
 
-for (const [hmsnr, feilmelding] of [
-  ['333333', 'Noe gikk feil med oppslag, prøv igjen senere'],
-  ['444444', 'Du har gjort for mange oppslag. Vennligst vent litt og prøv igjen.'],
-]) {
-  test(`oppslagsfeil for ${hmsnr} blokkerer tillegging og tillater nytt forsøk`, async ({ page }) => {
-    await page.getByTestId('input-artnr').fill(hmsnr)
+for (const [scenario, feilmelding] of [
+  ['SERVERFEIL', 'Noe gikk feil med oppslag, prøv igjen senere'],
+  ['FOR_MANGE_OPPSLAG', 'Du har gjort for mange oppslag. Vennligst vent litt og prøv igjen.'],
+] satisfies [DelOppslagScenario, string][]) {
+  test(`oppslagsfeil ${scenario} blokkerer tillegging og tillater nytt forsøk`, async ({ page }) => {
+    await updateMockState(page, { delOppslag: scenario })
+    await page.getByTestId('input-artnr').fill('000000')
     await page.getByRole('button', { name: 'Bestill', exact: true }).last().click({ force: true })
 
     await expect(page.getByText(feilmelding)).toBeVisible()
     await expect(page).toHaveURL(/\/deler\?/)
 
-    await page.getByTestId('input-artnr').fill('000000')
+    await updateMockState(page, { delOppslag: 'NORMAL' })
+    await page.getByTestId('input-artnr').fill('000001')
     await page.getByRole('button', { name: 'Bestill', exact: true }).last().click({ force: true })
     await expect(page).toHaveURL(/\/utsjekk/)
   })
@@ -62,6 +67,7 @@ test('maksAntall fra deloppslag på lev.art.nr styrer antall-valg', async ({ pag
 })
 
 test('feil ved oppslag på lev.art.nr hindrer ikke bestilling', async ({ page }) => {
+  await updateMockState(page, { delOppslag: 'SERVERFEIL' })
   await page.getByRole('button', { name: 'Oppgi lev.art.nr i stedet' }).click()
   await page.getByTestId('input-levartnr').fill('FEIL')
   await page.getByTestId('input-ukjent-del-beskrivelse').fill('En ukjent del')

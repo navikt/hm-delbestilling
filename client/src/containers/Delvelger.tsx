@@ -10,10 +10,9 @@ import { Avstand } from '../components/Avstand'
 import Content from '../components/Layout/Content'
 import { CustomBox } from '../components/Layout/CustomBox'
 import LeggTilDel from '../components/LeggTilDel'
-import DebugPanel from '../components/DebugPanel/DebugPanel'
 import useAuth from '../hooks/useAuth'
+import { useMockState } from '../mocks/mockState'
 import { Del, Handlekurv, Hjelpemiddel, HjelpemiddelUtenDeler, Pilot, UkjentDel } from '../types/Types'
-import { isProd } from '../utils/utils'
 import rest from '../services/rest'
 import { FeilmeldingInterface } from '../components/Feilmelding'
 import { logOppslagFeil, logOppslagGjort } from '../utils/analytics/analytics'
@@ -24,8 +23,14 @@ const Delvelger = () => {
   const hmsnr = searchParams.get('hmsnr') ?? ''
   const serienr = searchParams.get('serienr') ?? undefined
   const brukernr = searchParams.get('brukernr') ?? undefined
-  const [hjelpemiddel, setHjelpemiddel] = useState<Hjelpemiddel | undefined>(undefined)
-  const [piloter, setPiloter] = useState<Pilot[]>([])
+  const [hjelpemiddelFraOppslag, setHjelpemiddel] = useState<Hjelpemiddel | undefined>(undefined)
+  const { antallDagerSidenSistBatteribestilling: overstyrtBatteri } = useMockState()
+  // Overstyring fra DebugPanel tas i bruk umiddelbart når mock-API-et er aktivt
+  const hjelpemiddel =
+    hjelpemiddelFraOppslag && window.appSettings.USE_MSW && overstyrtBatteri !== undefined
+      ? { ...hjelpemiddelFraOppslag, antallDagerSidenSistBatteribestilling: overstyrtBatteri }
+      : hjelpemiddelFraOppslag
+  const [piloter] = useState<Pilot[]>([])
   const [slårOppDeler, setSlårOppDeler] = useState(false)
   const [feilmelding, setFeilmelding] = useState<FeilmeldingInterface | undefined>()
   const sisteBestillerepostRef = useRef<Promise<string | null>>(Promise.resolve(null))
@@ -195,19 +200,6 @@ const Delvelger = () => {
           </>
         )}
       </Content>
-      {!isProd() && (
-        <DebugPanel
-          piloter={piloter}
-          setPiloter={setPiloter}
-          antallDagerSidenSistBatteribestilling={hjelpemiddel?.antallDagerSidenSistBatteribestilling}
-          setAntallDagerSidenSistBatteribestilling={
-            hjelpemiddel
-              ? (antallDager) =>
-                  setHjelpemiddel({ ...hjelpemiddel, antallDagerSidenSistBatteribestilling: antallDager })
-              : undefined
-          }
-        />
-      )}
     </main>
   )
 }

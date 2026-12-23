@@ -1,6 +1,8 @@
 import test, { expect, type Page } from '@playwright/test'
 
+import { DelbestillingFeil } from '../src/types/HttpTypes'
 import { mockHjelpemiddel } from './mockHjelpemiddel'
+import { initMockState } from './mockState'
 
 // Utsjekk leser Date.now() for datogrensen. Settes etter oppslagene, fordi de ikke fullføres med fast klokke.
 const settDatoForBatterikurs = (page: Page, dato: string) =>
@@ -66,19 +68,9 @@ test('batteri', async ({ page }) => {
 
 test('batteri etter at batterikurset sjekkes automatisk', async ({ page, context }) => {
   await test.step('Naviger til delbestilling og la API-et svare at batterikurs mangler', async () => {
+    await initMockState(page, { innsending: DelbestillingFeil.MANGLER_BATTERIKURS })
     await page.goto('/')
     await mockHjelpemiddel(page)
-    await page.evaluate(() => {
-      const { worker, http, HttpResponse } = window.msw
-      worker.use(
-        http.post('/hjelpemidler/delbestilling/api/delbestilling', () =>
-          HttpResponse.json(
-            { id: null, feil: 'MANGLER_BATTERIKURS', saksnummer: null, delbestillingSak: null },
-            { status: 403 }
-          )
-        )
-      )
-    })
   })
 
   await test.step('Slå opp hjelpemiddel og legg til batteri', async () => {

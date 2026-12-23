@@ -24,7 +24,6 @@ import {
 import { Avstand } from '../components/Avstand'
 import { Beskrivelser } from '../components/Beskrivelser/Beskrivelser'
 import { Bilde } from '../components/Bilde/Bilde'
-import DebugPanel from '../components/DebugPanel/DebugPanel'
 import Errors from '../components/Errors'
 import { Feilmelding, FeilmeldingInterface } from '../components/Feilmelding'
 import InfoOmDel from '../components/InfoOmDel'
@@ -34,14 +33,13 @@ import FlexedStack from '../components/Layout/FlexedStack'
 import LeggTilDel from '../components/LeggTilDel'
 import Lenke from '../components/Lenke'
 import rest from '../services/rest'
-import { Del, Delbestilling, Handlekurv, Levering, Pilot, UkjentDel } from '../types/Types'
+import { Del, Delbestilling, Handlekurv, Levering, UkjentDel } from '../types/Types'
 import {
   logBestillingSlettet,
   logInnsendingFeil,
   logInnsendingGjort,
   logSkjemavalideringFeilet,
 } from '../utils/analytics/analytics'
-import { isProd } from '../utils/utils'
 
 import styles from './Utsjekk.module.css'
 
@@ -70,7 +68,6 @@ const Utsjekk = () => {
   const [valideringsFeil, setValideringsFeil] = useState<Valideringsfeil[]>([])
   const [feilmelding, setFeilmelding] = useState<FeilmeldingInterface | undefined>()
   const [harXKLager, setHarXKLager] = useState<boolean | undefined>(undefined)
-  const [piloter, setPiloter] = useState<Pilot[]>(handlekurv?.piloter ?? [])
   const { t } = useTranslation()
 
   const navigate = useNavigate()
@@ -597,9 +594,6 @@ const Utsjekk = () => {
           )}
         </>
       </Content>
-      {!isProd() && (
-        <DebugPanel harXKLager={harXKLager} setHarXKLager={setHarXKLager} piloter={piloter} setPiloter={setPiloter} />
-      )}
     </main>
   )
 }
