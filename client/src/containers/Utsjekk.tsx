@@ -498,6 +498,7 @@ const Utsjekk = () => {
                 <Avstand marginBottom={32}>
                   <CheckboxGroup
                     legend={t('bestillinger.harFåttOpplæringBatteri')}
+                    value={handlekurv.harOpplæringPåBatteri ? [true] : []}
                     onChange={(values) => {
                       setHandlekurv((prev) => {
                         if (!prev) return undefined

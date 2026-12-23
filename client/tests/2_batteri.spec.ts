@@ -62,6 +62,17 @@ test('batteri', async ({ page }) => {
   await test.step('Forvent feil - fiks feil og send inn bestilling', async () => {
     await expect(page.getByText('Du må bekrefte at du har fått opplæring i å bytte disse batteriene.')).toBeVisible()
     await page.locator('#opplæring-batteri').check()
+  })
+
+  await test.step('Bekreftet opplæring vises fortsatt etter omlasting', async () => {
+    await page.addInitScript((tidspunkt) => {
+      Date.now = () => tidspunkt
+    }, Date.parse('2026-12-31T12:00:00+01:00'))
+    await page.reload()
+    await expect(page.locator('#opplæring-batteri')).toBeChecked()
+  })
+
+  await test.step('Send inn bestilling', async () => {
     await page.locator('button', { hasText: 'Send inn bestilling' }).click()
     await expect(page.getByText('Bestillingen ble sendt inn.')).toBeVisible()
   })
