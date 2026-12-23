@@ -49,22 +49,24 @@ pnpm run build:server  # Go build
 
 ## Testguide
 
-| artnr  | serienr | resultat ved oppslag                          | resultat ved innsending                                |
-| ------ | ------- | --------------------------------------------- | ------------------------------------------------------ |
-| 222222 | 333333  | Returnerer hjelpemiddel (Panthera Light)      | Gyldig innsending                                      |
-| 167624 | 123123  | Returnerer hjelpemiddel (Comet Alpine)        | Gyldig innsending                                      |
-| 000000 | 000000  | Tilbyr ikke deler til produkt                 | N/A                                                    |
-| 333333 | 000000  | Inget utlån på bruker                         | N/A                                                    |
-| 666666 | 000000  | Oppslag på ikke-hovedhjelpemiddel             | N/A                                                    |
-| 444444 | 000000  | Feilmelding om for mange requests (ratelimit) | N/A                                                    |
-| 222222 | 000000  | Returnerer hjelpemiddel                       | Bruker ikke funnet                                     |
-| 222222 | 111111  | Returnerer hjelpemiddel                       | Innsender prøver å bestille til seg selv               |
-| 222222 | 444444  | Returnerer hjelpemiddel                       | Ulik geografisk tilknytning                            |
-| 222222 | 555555  | Returnerer hjelpemiddel                       | Kan ikke bestille                                      |
-| 222222 | 666666  | Returnerer hjelpemiddel                       | Kan ikke bestille pga for mange bestillinger siste 24t |
-| 132942 | 777777  | Returnerer hjelpemiddel (C500)                | Mangler batterikurs, hvis bestillingen inneholder batteri |
+Lokalt og i dev-ekstern svarer MSW-mocken på API-kallene:
 
-Mocken for snr 777777 svarer «Mangler batterikurs» uavhengig av dato. Før 1. januar 2027 må du krysse av for opplæring før du sender inn. Fra 1. januar 2027 vises ikke avkrysningen.
+- Lokalt og i Playwright-testene svarer HMS-nr. 301996 (Minicrosser X2 4W 15 km/t) med et utdrag av ekte data fra dev, lagret i `client/src/mocks/data/`. Bruk dette når du tester uten nett. Delene inkluderer batterier.
+- Lokalt gir manuelt deloppslag på HMS-nr. 301996 «er et hjelpemiddel». Når du bestiller til 301996, gir delene (for eksempel batteriet 022005 eller lev.art.nr. 1523-1107) delens maks antall. Andre deler regnes som ukjente og kan bestilles opptil 4.
+- Alle andre oppslag, og alle oppslag i dev-ekstern, går mot `hjelpemidler.ekstern.dev.nav.no`.
+
+Feilsituasjoner styres fra DEBUG-panelet nederst på siden, ikke med egne testnumre:
+
+- feil ved hjelpemiddeloppslag
+- antall dager siden siste batteribytte
+- feil ved deloppslag
+- XK-lager
+- feil ved innsending, for eksempel «Mangler batterikurs»
+
+Endringer i panelet gjelder fra neste kall mot mocken. Trykk «Last inn på nytt» for å ta dem i bruk på siden du står på.
+Playwright-testene setter samme tilstand med `initMockState` og `updateMockState` fra `client/tests/mockState.ts`.
+
+Mocken svarer «Mangler batterikurs» uavhengig av dato. Før 1. januar 2027 må du krysse av for opplæring før du sender inn. Fra 1. januar 2027 vises ikke avkrysningen.
 (I prod sjekker API-et batterikurset først fra 1. januar 2027.)
 
 ## Arkitektur og dataflyt

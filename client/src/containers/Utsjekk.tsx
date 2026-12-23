@@ -24,7 +24,6 @@ import {
 import { Avstand } from '../components/Avstand'
 import { Beskrivelser } from '../components/Beskrivelser/Beskrivelser'
 import { Bilde } from '../components/Bilde/Bilde'
-import DebugPanel from '../components/DebugPanel/DebugPanel'
 import Errors from '../components/Errors'
 import { Feilmelding, FeilmeldingInterface } from '../components/Feilmelding'
 import InfoOmDel from '../components/InfoOmDel'
@@ -34,14 +33,13 @@ import FlexedStack from '../components/Layout/FlexedStack'
 import LeggTilDel from '../components/LeggTilDel'
 import Lenke from '../components/Lenke'
 import rest from '../services/rest'
-import { Del, Delbestilling, Handlekurv, Levering, Pilot, UkjentDel } from '../types/Types'
+import { Del, Delbestilling, Handlekurv, Levering, UkjentDel } from '../types/Types'
 import {
   logBestillingSlettet,
   logInnsendingFeil,
   logInnsendingGjort,
   logSkjemavalideringFeilet,
 } from '../utils/analytics/analytics'
-import { isProd } from '../utils/utils'
 
 import styles from './Utsjekk.module.css'
 
@@ -70,7 +68,6 @@ const Utsjekk = () => {
   const [valideringsFeil, setValideringsFeil] = useState<Valideringsfeil[]>([])
   const [feilmelding, setFeilmelding] = useState<FeilmeldingInterface | undefined>()
   const [harXKLager, setHarXKLager] = useState<boolean | undefined>(undefined)
-  const [piloter, setPiloter] = useState<Pilot[]>(handlekurv?.piloter ?? [])
   const { t } = useTranslation()
 
   const navigate = useNavigate()
@@ -79,6 +76,12 @@ const Utsjekk = () => {
   const kreverOpplæringsbekreftelse = handlekurvInneholderBatteri && Date.now() < BATTERIKURS_SJEKKES_FRA
 
   const inneholderUkjentDel = (handlekurv?.ukjenteDeler.length ?? 0) > 0
+
+  useEffect(() => {
+    // Lagre handlekurven i historikken, så endringer beholdes ved omlasting. React Router v6 leser location.state fra
+    // history.state.usr. Skriver direkte i stedet for navigate(), som ville trigget ScrollToTop ved hver endring.
+    window.history.replaceState({ ...window.history.state, usr: handlekurv }, '')
+  }, [handlekurv])
 
   useEffect(() => {
     // Innsendere i kommuner uten XK-lager skal ikke trenge å måtte gjøre et valg her
@@ -271,7 +274,9 @@ const Utsjekk = () => {
           feilmelding: t(`error.${response.feil}`),
         })
       } else {
+        // Erstatter utsjekk i historikken, så tilbake-knappen ikke åpner den innsendte handlekurven igjen
         navigate('/kvittering', {
+          replace: true,
           state: { delbestillingSak: response.delbestillingSak },
         })
       }
@@ -493,6 +498,7 @@ const Utsjekk = () => {
                 <Avstand marginBottom={32}>
                   <CheckboxGroup
                     legend={t('bestillinger.harFåttOpplæringBatteri')}
+                    value={handlekurv.harOpplæringPåBatteri ? [true] : []}
                     onChange={(values) => {
                       setHandlekurv((prev) => {
                         if (!prev) return undefined
@@ -597,9 +603,6 @@ const Utsjekk = () => {
           )}
         </>
       </Content>
-      {!isProd() && (
-        <DebugPanel harXKLager={harXKLager} setHarXKLager={setHarXKLager} piloter={piloter} setPiloter={setPiloter} />
-      )}
     </main>
   )
 }

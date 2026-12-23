@@ -4,9 +4,11 @@ import { Outlet } from 'react-router-dom'
 import { Box, GlobalAlert, Heading } from '@navikt/ds-react'
 
 import BatterikursInfo from '../components/BatterikursInfo'
+import DebugPanel from '../components/DebugPanel/DebugPanel'
 import Content from '../components/Layout/Content'
 import Header from '../components/Layout/Header'
 import Toolbar from '../components/Toolbar/Toolbar'
+import { isProd } from '../utils/utils'
 
 // Delte page-komponenter for hver side
 const Layout = () => {
@@ -34,6 +36,7 @@ const Layout = () => {
       <Box background="default" paddingBlock="space-0 space-20">
           <Outlet />
       </Box>
+      {!isProd() && <DebugPanel />}
     </>
   )
 }

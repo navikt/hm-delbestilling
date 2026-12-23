@@ -10,17 +10,14 @@ import Content from '../components/Layout/Content'
 import { CustomBox } from '../components/Layout/CustomBox'
 import Lenke from '../components/Lenke'
 import OmÅBestilleDeler from '../components/OmÅBestilleDeler'
-import DebugPanel from '../components/DebugPanel/DebugPanel'
 import useAuth from '../hooks/useAuth'
-import { HjelpemiddelUtenDeler, Pilot } from '../types/Types'
-import { isProd } from '../utils/utils'
+import { HjelpemiddelUtenDeler } from '../types/Types'
 
 const Index = () => {
   const [hmsnr, setHmsnr] = useState('')
   const [serienr, setSerienr] = useState('')
   const [brukernr, setBrukernr] = useState('')
   const [hjelpemiddelUtenDeler, setHjelpemiddelUtenDeler] = useState<HjelpemiddelUtenDeler | undefined>(undefined)
-  const [piloter, setPiloter] = useState<Pilot[]>([])
   const [erLoggetInn, setErLoggetInn] = useState(false)
 
   const { sjekkerLogin, sjekkLoginStatus } = useAuth()
@@ -99,7 +96,6 @@ const Index = () => {
           </Avstand>
         </>
       </Content>
-      {!isProd() && <DebugPanel piloter={piloter} setPiloter={setPiloter} />}
     </main>
   )
 }

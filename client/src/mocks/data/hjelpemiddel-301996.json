@@ -1,0 +1,227 @@
+{
+  "hjelpemiddel": {
+    "navn": "Minicrosser X2 4W 15 km/t",
+    "hmsnr": "301996",
+    "isoKode": "12230301",
+    "deler": [
+      {
+        "hmsnr": "250579",
+        "navn": "Aktuatorboks ers MC1124/MC1144 R-net 6 funk+lys",
+        "levArtNr": "2405-1273",
+        "kategori": "Aktuatorboks",
+        "defaultAntall": 1,
+        "maksAntall": 4,
+        "imgs": [],
+        "lagerstatus": {
+          "organisasjons_id": 292,
+          "organisasjons_navn": "*19 Troms",
+          "artikkelnummer": "250579",
+          "minmax": true,
+          "tilgjengelig": 9,
+          "antallDelerPåLager": 9
+        },
+        "kilde": "GRUNNDATA",
+        "erReservedel": true,
+        "erTilbehør": false
+      },
+      {
+        "hmsnr": "022005",
+        "navn": "Batteri ers Chairman Minicrosser X/kabin 80A inkl poler",
+        "levArtNr": "1523-1107",
+        "kategori": "Batteri",
+        "defaultAntall": 2,
+        "maksAntall": 2,
+        "imgs": [
+          "https://finnhjelpemiddel.nav.no/imageproxy/400d/register/25afddc9-e5df-4450-adc8-223c38aa140f/ef22baf9-a9ec-4ea2-b2c8-c67ae1f1da61.jpg"
+        ],
+        "lagerstatus": {
+          "organisasjons_id": 292,
+          "organisasjons_navn": "*19 Troms",
+          "artikkelnummer": "022005",
+          "minmax": false,
+          "tilgjengelig": 5,
+          "antallDelerPåLager": 5
+        },
+        "kilde": "GRUNNDATA",
+        "erReservedel": false,
+        "erTilbehør": true
+      },
+      {
+        "hmsnr": "328154",
+        "navn": "Batteri ers Move MPX 90-12 Minicrosser X/Cab skr.M6",
+        "levArtNr": "1523-1157",
+        "kategori": "Batteri",
+        "defaultAntall": 2,
+        "maksAntall": 2,
+        "imgs": [],
+        "lagerstatus": {
+          "organisasjons_id": 292,
+          "organisasjons_navn": "*19 Troms",
+          "artikkelnummer": "328154",
+          "minmax": true,
+          "tilgjengelig": 4,
+          "antallDelerPåLager": 4
+        },
+        "kilde": "GRUNNDATA",
+        "erReservedel": true,
+        "erTilbehør": false
+      },
+      {
+        "hmsnr": "302543",
+        "navn": "Batterilader ers Minicrosser X Medico AGM 10Ah",
+        "levArtNr": "1523-1103",
+        "kategori": "Batterilader",
+        "defaultAntall": 1,
+        "maksAntall": 4,
+        "imgs": [
+          "https://finnhjelpemiddel.nav.no/imageproxy/400d/register/0bd763e4-7e7a-432e-a8f2-eb747480b761/a7343e72-e09c-48fa-bc44-2271e37098e0.jpg"
+        ],
+        "lagerstatus": {
+          "organisasjons_id": 292,
+          "organisasjons_navn": "*19 Troms",
+          "artikkelnummer": "302543",
+          "minmax": true,
+          "tilgjengelig": 3,
+          "antallDelerPåLager": 3
+        },
+        "kilde": "GRUNNDATA",
+        "erReservedel": true,
+        "erTilbehør": false
+      },
+      {
+        "hmsnr": "263701",
+        "navn": "Blinklys ers Minicrosser X foran",
+        "levArtNr": "1505-1005",
+        "kategori": "Blinklys",
+        "defaultAntall": 1,
+        "maksAntall": 4,
+        "imgs": [
+          "https://finnhjelpemiddel.nav.no/imageproxy/400d/register/07215bd4-018a-48b0-a7bc-4d02e3cf7ea9/6e1b90bd-4eb7-426b-94b7-20a2a903a8d1.jpg"
+        ],
+        "lagerstatus": {
+          "organisasjons_id": 292,
+          "organisasjons_navn": "*19 Troms",
+          "artikkelnummer": "263701",
+          "minmax": true,
+          "tilgjengelig": 1,
+          "antallDelerPåLager": 1
+        },
+        "kilde": "GRUNNDATA",
+        "erReservedel": true,
+        "erTilbehør": false
+      },
+      {
+        "hmsnr": "291360",
+        "navn": "Dekk ers Minicrosser X 2,50-3,70-8\" luft grovmønstret",
+        "levArtNr": "1503-1398",
+        "kategori": "Dekk",
+        "defaultAntall": 2,
+        "maksAntall": 4,
+        "imgs": [
+          "https://finnhjelpemiddel.nav.no/imageproxy/400d/register/d9558712-4359-4c67-be2a-e6cb045cff14/349f1c91-634e-48e5-bc67-b3b9dfd4d387.png"
+        ],
+        "lagerstatus": {
+          "organisasjons_id": 292,
+          "organisasjons_navn": "*19 Troms",
+          "artikkelnummer": "291360",
+          "minmax": false,
+          "tilgjengelig": 0,
+          "antallDelerPåLager": 0
+        },
+        "kilde": "GRUNNDATA",
+        "erReservedel": true,
+        "erTilbehør": false
+      },
+      {
+        "hmsnr": "263670",
+        "navn": "Felg ers Minicrosser X alu 8'' sort",
+        "levArtNr": "1503-1006",
+        "kategori": "Felg",
+        "defaultAntall": 1,
+        "maksAntall": 4,
+        "imgs": [
+          "https://finnhjelpemiddel.nav.no/imageproxy/400d/register/71d2dc0f-0452-450e-b2ba-9140f16fd989/e08be5d8-ab2d-4c1e-9abe-367483a586db.png"
+        ],
+        "lagerstatus": {
+          "organisasjons_id": 292,
+          "organisasjons_navn": "*19 Troms",
+          "artikkelnummer": "263670",
+          "minmax": false,
+          "tilgjengelig": 0,
+          "antallDelerPåLager": 0
+        },
+        "kilde": "GRUNNDATA",
+        "erReservedel": true,
+        "erTilbehør": false
+      },
+      {
+        "hmsnr": "291356",
+        "navn": "Hjul ers Minicrosser X 2,50-3,70-8\" luft grovmønstret",
+        "levArtNr": "1503-1016",
+        "kategori": "Hjul",
+        "defaultAntall": 2,
+        "maksAntall": 4,
+        "imgs": [
+          "https://finnhjelpemiddel.nav.no/imageproxy/400d/register/7b0c579b-fde4-425a-bc28-facbe6739fd3/93e1051a-a71a-4996-bfe6-4afb8e56b6e0.jpg",
+          "https://storage.googleapis.com/hm_delbestilling_bilder/291358.png"
+        ],
+        "lagerstatus": {
+          "organisasjons_id": 292,
+          "organisasjons_navn": "*19 Troms",
+          "artikkelnummer": "291356",
+          "minmax": true,
+          "tilgjengelig": 6,
+          "antallDelerPåLager": 6
+        },
+        "kilde": "GRUNNDATA",
+        "erReservedel": true,
+        "erTilbehør": false
+      },
+      {
+        "hmsnr": "253277",
+        "navn": "Hjul ers Minicrosser X 2,50-3,70-8\" luft sommerhjul",
+        "levArtNr": "1503-1003",
+        "kategori": "Hjul",
+        "defaultAntall": 2,
+        "maksAntall": 4,
+        "imgs": ["https://storage.googleapis.com/hm_delbestilling_bilder/253277.jpg"],
+        "lagerstatus": {
+          "organisasjons_id": 292,
+          "organisasjons_navn": "*19 Troms",
+          "artikkelnummer": "253277",
+          "minmax": true,
+          "tilgjengelig": 7,
+          "antallDelerPåLager": 7
+        },
+        "kilde": "GRUNNDATA",
+        "erReservedel": false,
+        "erTilbehør": true
+      },
+      {
+        "hmsnr": "263704",
+        "navn": "Lykt ers Minicrosser X foran LED",
+        "levArtNr": "1505-1008",
+        "kategori": "Lykt",
+        "defaultAntall": 1,
+        "maksAntall": 4,
+        "imgs": [],
+        "lagerstatus": {
+          "organisasjons_id": 292,
+          "organisasjons_navn": "*19 Troms",
+          "artikkelnummer": "263704",
+          "minmax": true,
+          "tilgjengelig": 4,
+          "antallDelerPåLager": 4
+        },
+        "kilde": "GRUNNDATA",
+        "erReservedel": true,
+        "erTilbehør": false
+      }
+    ],
+    "antallDagerSidenSistBatteribestilling": null,
+    "antallÅrGaranti": null,
+    "erInnenforGaranti": false,
+    "antallKategorier": 8
+  },
+  "piloter": []
+}

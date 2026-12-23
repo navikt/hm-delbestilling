@@ -2,8 +2,6 @@ import axe from 'axe-core'
 
 import test, { expect, type Page } from '@playwright/test'
 
-import { mockHjelpemiddel } from './mockHjelpemiddel'
-
 declare global {
   interface Window {
     axe: typeof axe
@@ -37,7 +35,6 @@ test('happy path', async ({ page }) => {
   await test.step('Naviger til delbestilling', async () => {
     await page.goto('/')
     await expectMainContentFocusTarget(page)
-    await mockHjelpemiddel(page)
     await expect(page).toHaveTitle(/Delbestilling/)
     await expectNoA11yViolations(page)
   })
@@ -54,10 +51,12 @@ test('happy path', async ({ page }) => {
     await expectMainContentFocusTarget(page)
     await expectNoA11yViolations(page)
 
-    await page.getByRole('button', { name: 'Vis bildegalleri for Hjul' }).click()
-    await expect(page.getByRole('dialog', { name: 'Hjul' })).toBeVisible()
-    const firstThumbnail = page.getByRole('button', { name: 'Vis bilde 1 av 2: Hjul' })
-    const secondThumbnail = page.getByRole('button', { name: 'Vis bilde 2 av 2: Hjul' })
+    const hjul = 'Hjul ers Minicrosser X 2,50-3,70-8" luft grovmønstret'
+    await page.getByRole('button', { name: 'Hjul', exact: true }).click()
+    await page.getByRole('button', { name: `Vis bildegalleri for ${hjul}` }).click()
+    await expect(page.getByRole('dialog', { name: hjul })).toBeVisible()
+    const firstThumbnail = page.getByRole('button', { name: `Vis bilde 1 av 2: ${hjul}` })
+    const secondThumbnail = page.getByRole('button', { name: `Vis bilde 2 av 2: ${hjul}` })
     await expect(firstThumbnail).toHaveAttribute('aria-pressed', 'true')
     await expect(firstThumbnail.locator(':scope > div')).toHaveCSS('border-width', '4px')
     await expect(secondThumbnail).toHaveAttribute('aria-pressed', 'false')
@@ -77,11 +76,11 @@ test('happy path', async ({ page }) => {
     const searchField = page.getByRole('searchbox', { name: 'Søk' })
     await expect(searchField).toBeVisible()
     const searchStatus = page.getByRole('status')
-    await expect(searchStatus).toHaveText('2 treff')
+    await expect(searchStatus).toHaveText('9 treff')
     await searchField.fill('no-such-part')
     await expect(searchStatus).toHaveText('Ingen treff.')
     await searchField.fill('')
-    await expect(searchStatus).toHaveText('2 treff')
+    await expect(searchStatus).toHaveText('9 treff')
     await expectNoA11yViolations(page)
   })
 

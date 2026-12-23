@@ -1,6 +1,8 @@
 import test, { expect, type Page } from '@playwright/test'
 
-import { mockHjelpemiddel } from './mockHjelpemiddel'
+import { DelbestillingFeil } from '../src/types/HttpTypes'
+
+import { initMockState, updateMockState } from './mockState'
 
 // Utsjekk leser Date.now() for datogrensen. Settes etter oppslagene, fordi de ikke fullføres med fast klokke.
 const settDatoForBatterikurs = (page: Page, dato: string) =>
@@ -9,9 +11,9 @@ const settDatoForBatterikurs = (page: Page, dato: string) =>
   }, Date.parse(dato))
 
 test('batteri', async ({ page }) => {
-  await test.step('Naviger til delbestilling', async () => {
+  await test.step('Naviger til delbestilling med batteri byttet for 30 dager siden', async () => {
+    await initMockState(page, { antallDagerSidenSistBatteribestilling: 30 })
     await page.goto('/')
-    await mockHjelpemiddel(page)
     await expect(page).toHaveTitle(/Delbestilling/)
   })
 
@@ -36,6 +38,7 @@ test('batteri', async ({ page }) => {
   })
 
   await test.step('Slå opp hjelpemiddel som batteri ikke har blitt bestilt for', async () => {
+    await updateMockState(page, { antallDagerSidenSistBatteribestilling: null })
     await page.getByRole('button', { name: 'Endre', exact: true }).click()
     await page.getByTestId('input-artnr').fill('301996')
     await page.getByTestId('button-oppslag-submit').click()
@@ -59,6 +62,17 @@ test('batteri', async ({ page }) => {
   await test.step('Forvent feil - fiks feil og send inn bestilling', async () => {
     await expect(page.getByText('Du må bekrefte at du har fått opplæring i å bytte disse batteriene.')).toBeVisible()
     await page.locator('#opplæring-batteri').check()
+  })
+
+  await test.step('Bekreftet opplæring vises fortsatt etter omlasting', async () => {
+    await page.addInitScript((tidspunkt) => {
+      Date.now = () => tidspunkt
+    }, Date.parse('2026-12-31T12:00:00+01:00'))
+    await page.reload()
+    await expect(page.locator('#opplæring-batteri')).toBeChecked()
+  })
+
+  await test.step('Send inn bestilling', async () => {
     await page.locator('button', { hasText: 'Send inn bestilling' }).click()
     await expect(page.getByText('Bestillingen ble sendt inn.')).toBeVisible()
   })
@@ -66,19 +80,8 @@ test('batteri', async ({ page }) => {
 
 test('batteri etter at batterikurset sjekkes automatisk', async ({ page, context }) => {
   await test.step('Naviger til delbestilling og la API-et svare at batterikurs mangler', async () => {
+    await initMockState(page, { innsending: DelbestillingFeil.MANGLER_BATTERIKURS })
     await page.goto('/')
-    await mockHjelpemiddel(page)
-    await page.evaluate(() => {
-      const { worker, http, HttpResponse } = window.msw
-      worker.use(
-        http.post('/hjelpemidler/delbestilling/api/delbestilling', () =>
-          HttpResponse.json(
-            { id: null, feil: 'MANGLER_BATTERIKURS', saksnummer: null, delbestillingSak: null },
-            { status: 403 }
-          )
-        )
-      )
-    })
   })
 
   await test.step('Slå opp hjelpemiddel og legg til batteri', async () => {
