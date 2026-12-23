@@ -43,9 +43,16 @@ const hjelpemiddelOppslagFeilrespons = <T extends JsonBodyType>(scenario: Hjelpe
   return undefined
 }
 
-const registrerBatteriFraOppslag = (oppslag: OppslagResponse): OppslagResponse => {
+const medBatterioverstyring = (oppslag: OppslagResponse): OppslagResponse => {
   setSisteOppslagBatteri(oppslag.hjelpemiddel?.antallDagerSidenSistBatteribestilling)
-  return oppslag
+  const overstyring = getMockState().antallDagerSidenSistBatteribestilling
+  if (overstyring === undefined || !oppslag.hjelpemiddel) {
+    return oppslag
+  }
+  return {
+    ...oppslag,
+    hjelpemiddel: { ...oppslag.hjelpemiddel, antallDagerSidenSistBatteribestilling: overstyring },
+  }
 }
 
 const innsendingFeilStatus: Partial<Record<DelbestillingFeil, number>> = {
@@ -73,7 +80,7 @@ const apiHandlers = [
       // For lokal testing uten kall mot backend
       if (hmsnr === '999999') {
         return HttpResponse.json(
-          registrerBatteriFraOppslag({
+          medBatterioverstyring({
             hjelpemiddel: {
               navn: 'Et helt supert hjelpemiddel',
               hmsnr,
@@ -137,7 +144,7 @@ const apiHandlers = [
         },
       })
 
-      return HttpResponse.json(registrerBatteriFraOppslag(await response.json()))
+      return HttpResponse.json(medBatterioverstyring(await response.json()))
     }
   ),
   http.get<{ hmsnr: string }, {}, OppslagResponseUtenDeler>(

@@ -11,7 +11,6 @@ import Content from '../components/Layout/Content'
 import { CustomBox } from '../components/Layout/CustomBox'
 import LeggTilDel from '../components/LeggTilDel'
 import useAuth from '../hooks/useAuth'
-import { useMockState } from '../mocks/mockState'
 import { Del, Handlekurv, Hjelpemiddel, HjelpemiddelUtenDeler, Pilot, UkjentDel } from '../types/Types'
 import rest from '../services/rest'
 import { FeilmeldingInterface } from '../components/Feilmelding'
@@ -23,13 +22,7 @@ const Delvelger = () => {
   const hmsnr = searchParams.get('hmsnr') ?? ''
   const serienr = searchParams.get('serienr') ?? undefined
   const brukernr = searchParams.get('brukernr') ?? undefined
-  const [hjelpemiddelFraOppslag, setHjelpemiddel] = useState<Hjelpemiddel | undefined>(undefined)
-  const { antallDagerSidenSistBatteribestilling: overstyrtBatteri } = useMockState()
-  // Overstyring fra DebugPanel tas i bruk umiddelbart når mock-API-et er aktivt
-  const hjelpemiddel =
-    hjelpemiddelFraOppslag && window.appSettings.USE_MSW && overstyrtBatteri !== undefined
-      ? { ...hjelpemiddelFraOppslag, antallDagerSidenSistBatteribestilling: overstyrtBatteri }
-      : hjelpemiddelFraOppslag
+  const [hjelpemiddel, setHjelpemiddel] = useState<Hjelpemiddel | undefined>(undefined)
   const [piloter] = useState<Pilot[]>([])
   const [slårOppDeler, setSlårOppDeler] = useState(false)
   const [feilmelding, setFeilmelding] = useState<FeilmeldingInterface | undefined>()

@@ -83,7 +83,10 @@ const DebugPanel = () => {
       <Heading size="xsmall">[DEBUG]</Heading>
       {brukerMsw && (
         <VStack gap="space-8" marginBlock="space-8">
-          <Detail>Endringer gjelder fra neste kall mot mock-API-et.</Detail>
+          <Detail>
+            Endringer gjelder fra neste kall mot mock-API-et. Trykk «Last inn på nytt» for å ta dem i bruk på denne
+            siden.
+          </Detail>
           {vis('hjelpemiddelOppslag') && (
             <Select
               size="small"
