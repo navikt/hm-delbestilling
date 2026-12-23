@@ -33,6 +33,9 @@ let sisteBestillerepost: string | null = 'tekniker@nav.no'
 
 const API_PATH = isLocal() ? DELBESTILLING_API_PATH : DELBESTILLING_PUBLIC_API_PATH
 
+// Fixturen for 301996 gir stabile data lokalt og i Playwright. I dev-ekstern går alle oppslag mot backend.
+const brukFixture = isLocal()
+
 const hjelpemiddelOppslagFeilrespons = <T extends JsonBodyType>(scenario: HjelpemiddelOppslagScenario) => {
   if (scenario === 'FOR_MANGE_OPPSLAG') {
     throw new HttpResponse('Too many requests', { status: StatusCodes.TOO_MANY_REQUESTS })
@@ -79,7 +82,7 @@ const apiHandlers = [
         return feilrespons
       }
 
-      if (hmsnr === hjelpemiddel301996.hjelpemiddel.hmsnr) {
+      if (brukFixture && hmsnr === hjelpemiddel301996.hjelpemiddel.hmsnr) {
         return HttpResponse.json(medBatterioverstyring(hjelpemiddel301996 as unknown as OppslagResponse))
       }
 
@@ -91,7 +94,7 @@ const apiHandlers = [
         },
       })
 
-      return HttpResponse.json(medBatterioverstyring(await response.json()))
+      return HttpResponse.json(medBatterioverstyring(await response.json()), { status: response.status })
     }
   ),
   http.get<{ hmsnr: string }, {}, OppslagResponseUtenDeler>(
@@ -111,7 +114,7 @@ const apiHandlers = [
         return feilrespons
       }
 
-      if (hmsnr === hjelpemiddel301996UtenDeler.hjelpemiddel.hmsnr) {
+      if (brukFixture && hmsnr === hjelpemiddel301996UtenDeler.hjelpemiddel.hmsnr) {
         return HttpResponse.json(hjelpemiddel301996UtenDeler as unknown as OppslagResponseUtenDeler)
       }
 
@@ -149,14 +152,14 @@ const apiHandlers = [
 
       // Speiler backend: hovedprodukt gir ER_HJELPEMIDDEL, kjent del gir delen, ellers ukjent del med standard maks.
       const { hjelpemiddel } = hjelpemiddel301996
-      if (scenario === 'ER_HJELPEMIDDEL' || hmsnr === hjelpemiddel.hmsnr) {
+      if (scenario === 'ER_HJELPEMIDDEL' || (brukFixture && hmsnr === hjelpemiddel.hmsnr)) {
         return HttpResponse.json(
           { feil: DelOppslagFeil.ER_HJELPEMIDDEL, hjelpemiddelnavn: hjelpemiddel.navn },
           { status: StatusCodes.UNPROCESSABLE_ENTITY }
         )
       }
 
-      if (hjelpemiddelHmsnr === hjelpemiddel.hmsnr) {
+      if (brukFixture && hjelpemiddelHmsnr === hjelpemiddel.hmsnr) {
         const del = (hjelpemiddel.deler as Del[]).find((d) => (hmsnr ? d.hmsnr === hmsnr : d.levArtNr === levArtNr))
         return HttpResponse.json(del ? { del, maksAntall: del.maksAntall } : { del: null, maksAntall: 4 })
       }

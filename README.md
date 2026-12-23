@@ -51,9 +51,9 @@ pnpm run build:server  # Go build
 
 Lokalt og i dev-ekstern svarer MSW-mocken på API-kallene:
 
-- HMS-nr. 301996 (Minicrosser X2 4W 15 km/t) svarer med ekte data fra dev, lagret i `client/src/mocks/data/`. Bruk dette når du tester uten nett. Delene inkluderer batterier.
-- Andre HMS-nr. slås opp mot `hjelpemidler.ekstern.dev.nav.no`.
-- Ved manuelt deloppslag gir HMS-nr. 301996 «er et hjelpemiddel». Når du bestiller til 301996, gir delene (for eksempel batteriet 022005 eller lev.art.nr. 1523-1107) delens maks antall. Andre deler regnes som ukjente og kan bestilles opptil 4. Deloppslag for andre hjelpemidler går mot dev.
+- Lokalt og i Playwright-testene svarer HMS-nr. 301996 (Minicrosser X2 4W 15 km/t) med et utdrag av ekte data fra dev, lagret i `client/src/mocks/data/`. Bruk dette når du tester uten nett. Delene inkluderer batterier.
+- Lokalt gir manuelt deloppslag på HMS-nr. 301996 «er et hjelpemiddel». Når du bestiller til 301996, gir delene (for eksempel batteriet 022005 eller lev.art.nr. 1523-1107) delens maks antall. Andre deler regnes som ukjente og kan bestilles opptil 4.
+- Alle andre oppslag, og alle oppslag i dev-ekstern, går mot `hjelpemidler.ekstern.dev.nav.no`.
 
 Feilsituasjoner styres fra DEBUG-panelet nederst på siden, ikke med egne testnumre:
 
