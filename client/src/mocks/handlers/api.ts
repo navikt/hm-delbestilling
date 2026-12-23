@@ -23,6 +23,8 @@ import {
 } from '../../types/HttpTypes'
 import { Del, DelbestillingSak, Ordrestatus } from '../../types/Types'
 import { isLocal } from '../../utils/utils'
+import hjelpemiddel301996 from '../data/hjelpemiddel-301996.json'
+import hjelpemiddel301996UtenDeler from '../data/hjelpemiddel-301996-uten-deler.json'
 import { getMockState, HjelpemiddelOppslagScenario, setSisteOppslagBatteri } from '../mockState'
 
 let tidligereBestillinger = delBestillingMock as unknown as DelbestillingSak[]
@@ -77,63 +79,8 @@ const apiHandlers = [
         return feilrespons
       }
 
-      // For lokal testing uten kall mot backend
-      if (hmsnr === '999999') {
-        return HttpResponse.json(
-          medBatterioverstyring({
-            hjelpemiddel: {
-              navn: 'Et helt supert hjelpemiddel',
-              hmsnr,
-              deler: [
-                {
-                  navn: 'En helt super del',
-                  hmsnr: '123456',
-                  levArtNr: null,
-                  imgs: [],
-                  kategori: 'Annet',
-                  maksAntall: 4,
-                  defaultAntall: 1,
-                  lagerstatus: {
-                    organisasjons_id: 263,
-                    organisasjons_navn: '*05 Oppland',
-                    artikkelnummer: '123456',
-                    minmax: true,
-                    tilgjengelig: 10,
-                    antallDelerPåLager: 10,
-                  },
-                  kilde: 'Narnia',
-                  erReservedel: true,
-                  erTilbehør: false,
-                },
-                {
-                  navn: 'Enda en helt super del',
-                  hmsnr: '345678',
-                  levArtNr: null,
-                  imgs: [],
-                  kategori: 'Annet',
-                  maksAntall: 4,
-                  defaultAntall: 1,
-                  lagerstatus: {
-                    organisasjons_id: 263,
-                    organisasjons_navn: '*05 Oppland',
-                    artikkelnummer: '345678',
-                    minmax: true,
-                    tilgjengelig: 10,
-                    antallDelerPåLager: 10,
-                  },
-                  kilde: 'Narnia',
-                  erReservedel: true,
-                  erTilbehør: false,
-                },
-              ],
-              antallDagerSidenSistBatteribestilling: null,
-              erInnenforGaranti: false,
-              antallÅrGaranti: false,
-            },
-            feil: undefined,
-            piloter: [],
-          })
-        )
+      if (hmsnr === hjelpemiddel301996.hjelpemiddel.hmsnr) {
+        return HttpResponse.json(medBatterioverstyring(hjelpemiddel301996 as unknown as OppslagResponse))
       }
 
       const response = await fetch(`${API_PATH}/oppslag-ekstern-dev-deler`, {
@@ -164,17 +111,8 @@ const apiHandlers = [
         return feilrespons
       }
 
-      // For lokal testing uten kall mot backend
-      if (hmsnr === '999999') {
-        return HttpResponse.json({
-          hjelpemiddel: {
-            navn: 'Et helt supert hjelpemiddel',
-            hmsnr,
-            isokode: '443322',
-            erSerienrStyrt: false,
-          },
-          feil: undefined,
-        })
+      if (hmsnr === hjelpemiddel301996UtenDeler.hjelpemiddel.hmsnr) {
+        return HttpResponse.json(hjelpemiddel301996UtenDeler as unknown as OppslagResponseUtenDeler)
       }
 
       const response = await fetch(`${API_PATH}/oppslag-ekstern-dev-hjelpemiddel`, {
@@ -193,9 +131,9 @@ const apiHandlers = [
     `${DELBESTILLING_API_PATH}/deler/oppslag`,
     async ({ request }) => {
       const query = new URL(request.url).searchParams
-      const hjelpemiddelHmsnr = query.get('hjelpemiddelHmsnr')
       const hmsnr = query.get('hmsnr')
       const levArtNr = query.get('levArtNr')
+      const hjelpemiddelHmsnr = query.get('hjelpemiddelHmsnr')
 
       await delay(250)
 
@@ -209,34 +147,18 @@ const apiHandlers = [
         throw new HttpResponse('Too many requests', { status: StatusCodes.TOO_MANY_REQUESTS })
       }
 
-      // 999999 er det lokale mock-hjelpemiddelet, og kan derfor ikke legges til som del
-      if (scenario === 'ER_HJELPEMIDDEL' || hmsnr === '999999') {
+      // Speiler backend: hovedprodukt gir ER_HJELPEMIDDEL, kjent del gir delen, ellers ukjent del med standard maks.
+      const { hjelpemiddel } = hjelpemiddel301996
+      if (scenario === 'ER_HJELPEMIDDEL' || hmsnr === hjelpemiddel.hmsnr) {
         return HttpResponse.json(
-          { feil: DelOppslagFeil.ER_HJELPEMIDDEL, hjelpemiddelnavn: 'Et helt supert hjelpemiddel' },
+          { feil: DelOppslagFeil.ER_HJELPEMIDDEL, hjelpemiddelnavn: hjelpemiddel.navn },
           { status: StatusCodes.UNPROCESSABLE_ENTITY }
         )
       }
 
-      if (hmsnr === '555555' || levArtNr === 'HJUL-5') {
-        return HttpResponse.json({
-          del: {
-            navn: 'Hjul til arbeidsstol',
-            hmsnr: '555555',
-            levArtNr: 'HJUL-5',
-            imgs: [],
-            kategori: 'Hjul',
-            maksAntall: 5,
-            defaultAntall: 2,
-            kilde: 'GRUNNDATA',
-            erReservedel: true,
-            erTilbehør: false,
-          } as unknown as Del,
-          maksAntall: 5,
-        })
-      }
-
-      if (isLocal()) {
-        return HttpResponse.json({ del: null, maksAntall: 4 })
+      if (hjelpemiddelHmsnr === hjelpemiddel.hmsnr) {
+        const del = (hjelpemiddel.deler as Del[]).find((d) => (hmsnr ? d.hmsnr === hmsnr : d.levArtNr === levArtNr))
+        return HttpResponse.json(del ? { del, maksAntall: del.maksAntall } : { del: null, maksAntall: 4 })
       }
 
       const response = await fetch(`${API_PATH}/oppslag-ekstern-dev-del`, {
