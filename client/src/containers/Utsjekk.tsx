@@ -78,6 +78,12 @@ const Utsjekk = () => {
   const inneholderUkjentDel = (handlekurv?.ukjenteDeler.length ?? 0) > 0
 
   useEffect(() => {
+    // Lagre handlekurven i historikken, så endringer beholdes ved omlasting. React Router v6 leser location.state fra
+    // history.state.usr. Skriver direkte i stedet for navigate(), som ville trigget ScrollToTop ved hver endring.
+    window.history.replaceState({ ...window.history.state, usr: handlekurv }, '')
+  }, [handlekurv])
+
+  useEffect(() => {
     // Innsendere i kommuner uten XK-lager skal ikke trenge å måtte gjøre et valg her
     if (harXKLager === false) {
       setLevering(Levering.TIL_SERVICE_OPPDRAG)
@@ -268,7 +274,9 @@ const Utsjekk = () => {
           feilmelding: t(`error.${response.feil}`),
         })
       } else {
+        // Erstatter utsjekk i historikken, så tilbake-knappen ikke åpner den innsendte handlekurven igjen
         navigate('/kvittering', {
+          replace: true,
           state: { delbestillingSak: response.delbestillingSak },
         })
       }

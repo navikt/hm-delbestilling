@@ -110,3 +110,28 @@ for (const levArtNr of ['301996', ' 301996 ']) {
     await expect(page).toHaveURL(/\/utsjekk/)
   })
 }
+
+test('endringer i handlekurven på utsjekk beholdes ved omlasting', async ({ page }) => {
+  await page.getByTestId('input-artnr').fill('000000')
+  await page.getByRole('button', { name: 'Bestill', exact: true }).last().click({ force: true })
+  await expect(page).toHaveURL(/\/utsjekk/)
+
+  await page.getByLabel('Antall').selectOption('3')
+  await page.getByLabel('E-postadresse').fill('tekniker@e2e.no')
+  await page.reload()
+
+  await expect(page.getByLabel('Antall')).toHaveValue('3')
+  await expect(page.getByLabel('E-postadresse')).toHaveValue('tekniker@e2e.no')
+})
+
+test('tilbake etter innsending åpner ikke den innsendte handlekurven igjen', async ({ page }) => {
+  await page.getByTestId('input-artnr').fill('000000')
+  await page.getByRole('button', { name: 'Bestill', exact: true }).last().click({ force: true })
+  await expect(page).toHaveURL(/\/utsjekk/)
+  await page.getByTestId('levering-xk-lager').check()
+  await page.locator('button', { hasText: 'Send inn bestilling' }).click({ force: true })
+  await expect(page.getByText('Bestillingen ble sendt inn.')).toBeVisible()
+
+  await page.goBack()
+  await expect(page).toHaveURL(/\/deler\?/)
+})
