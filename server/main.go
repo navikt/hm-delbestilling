@@ -22,6 +22,7 @@ func init() {
 }
 
 func main() {
+	apiURL := os.Getenv("API_URL")
 	opts := &hotbff.Options{
 		BasePath: "/hjelpemidler/delbestilling/",
 		RootDir:  "dist",
@@ -31,12 +32,12 @@ func main() {
 		},
 		Proxy: proxy.Map{
 			"/api/": &proxy.Options{
-				Target:      os.Getenv("API_URL"),
+				Target:      apiURL,
 				StripPrefix: false,
 				IDPTarget:   os.Getenv("DELBESTILLING_API_AUDIENCE"),
 			},
-			"/public/": &proxy.Options{
-				Target:      os.Getenv("API_URL"),
+			"/public/api/hjelpemidler/": &proxy.Options{
+				Target:      apiURL + "/api/hjelpemidler/",
 				StripPrefix: true,
 			},
 			"/roller-api/": &proxy.Options{
@@ -48,6 +49,19 @@ func main() {
 		IDP:         idp,
 		EnvKeys:     []string{},
 		PublicPaths: []string{"/"},
+	}
+	if useMSW {
+		// Oppslagene MSW-mockene i dev-ekstern sender videre til API-et
+		for _, path := range []string{
+			"/api/oppslag-ekstern-dev-deler",
+			"/api/oppslag-ekstern-dev-hjelpemiddel",
+			"/api/oppslag-ekstern-dev-del",
+		} {
+			opts.Proxy["/public"+path] = &proxy.Options{
+				Target:      apiURL + path,
+				StripPrefix: true,
+			}
+		}
 	}
 	hotbff.Start(nil, opts)
 }

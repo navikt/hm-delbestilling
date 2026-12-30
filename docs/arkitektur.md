@@ -85,7 +85,7 @@ flowchart LR
     kafka -->|"F21 status- og ordrelinjehendelser"| sb
 ```
 
-`/public/` på Go-serveren videresendes til API-et uten `IDPTarget`; API-ets
+`/public/api/hjelpemidler/` på Go-serveren videresendes til API-et uten `IDPTarget`; API-ets
 produktoppslag er ikke lagt under autentiseringsblokkene. De øvrige brukerrutene
 bruker TokenX og sjekker delbestillerrolle. Statusrutene bruker Entra ID.
 Nais-konfigurasjonen begrenser også hvilke applikasjoner som kan kalle API-et.
